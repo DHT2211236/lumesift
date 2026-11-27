@@ -1,6 +1,6 @@
-# 拾光
+# pinake
 
-拾光是一款面向摄影师和摄影爱好者的桌面选片工具。它把相似的连拍照片放到一起，标出组内首选和次选，让你把时间花在真正需要比较的照片上。
+pinake（拾光）是一款面向摄影师和摄影爱好者的桌面选片工具。它把相似的连拍照片放到一起，标出组内首选和次选，让你把时间花在真正需要比较的照片上。
 
 ## 从导入到归档
 
@@ -17,7 +17,7 @@
 
 ## 下载
 
-- [拾光 2.3.0 macOS 预览版](https://github.com/DHT2211236/shiguang/releases/tag/v2.3.0-preview.1)：适用于 Apple 芯片 Mac，最低系统要求 macOS 14。
+- [pinake 2.3.0 macOS 预览版](https://github.com/DHT2211236/pinake/releases/tag/v2.3.0-preview.1)：适用于 Apple 芯片 Mac，最低系统要求 macOS 14。
 - 打开下载的 DMG，将「拾光」拖到“应用程序”。本版未经过 Apple 公证，macOS 可能提示无法验证开发者；安装包校验值见发布页。
 
 ## 反馈
