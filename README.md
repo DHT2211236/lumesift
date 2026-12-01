@@ -8,6 +8,12 @@ Apple 芯片 Mac · macOS 14 或更高版本 · 约 1.83 GiB · 未经 Apple 公
 
 发布页的 `.dmg` 是安装包，`SHA256SUMS.txt` 是校验文件。打开 DMG，将「拾光」拖到「应用程序」；安装后，应用显示为「拾光」。由于本版未经公证，macOS 可能提示无法验证开发者。
 
+## 产品宣传片
+
+[![pinake 宣传片预览：连拍分组与首选、次选对比](assets/pinake-trailer-preview.jpg)](https://github.com/DHT2211236/pinake/releases/download/v2.3.0-preview.1/pinake-trailer-original-audio.mp4)
+
+**[下载宣传片（48 秒 · 原音 MP4）](https://github.com/DHT2211236/pinake/releases/download/v2.3.0-preview.1/pinake-trailer-original-audio.mp4)** · 看 pinake 如何把连拍分组、比较候选并按你的决定归档。
+
 ## 从导入到归档
 
 1. **导入照片。** 大批量拍摄可按 100 张或 150 张拆成小任务，也可以一次处理。
