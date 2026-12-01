@@ -1,8 +1,8 @@
-# pinake
+# LumeSift · 拾光
 
-pinake 是一款面向摄影师和摄影爱好者的 Mac 选片工具。它在本地把相似的连拍照片分组，标出首选和次选，方便你并排比较、挑出想留的那张。
+LumeSift（拾光）是一款面向摄影师和摄影爱好者的 Mac 选片工具。它在本地把相似的连拍照片分组，标出首选和次选，方便你并排比较、挑出想留的那张。
 
-**[前往下载 macOS 预览版（v2.3.0-preview.1）](https://github.com/DHT2211236/pinake/releases/tag/v2.3.0-preview.1)**
+**[前往下载 macOS 预览版（v2.3.0-preview.1）](https://github.com/DHT2211236/lumesift/releases/tag/v2.3.0-preview.1)**
 
 Apple 芯片 Mac · macOS 14 或更高版本 · 约 1.83 GiB · 未经 Apple 公证
 
@@ -10,9 +10,9 @@ Apple 芯片 Mac · macOS 14 或更高版本 · 约 1.83 GiB · 未经 Apple 公
 
 ## 产品宣传片
 
-[![pinake 宣传片预览：连拍分组与首选、次选对比](assets/pinake-trailer-preview.jpg)](https://github.com/DHT2211236/pinake/releases/download/v2.3.0-preview.1/pinake-trailer-original-audio.mp4)
+[![LumeSift 宣传片预览：连拍分组与首选、次选对比](assets/pinake-trailer-preview.jpg)](https://github.com/DHT2211236/lumesift/releases/download/v2.3.0-preview.1/pinake-trailer-original-audio.mp4)
 
-**[下载宣传片（48 秒 · 原音 MP4）](https://github.com/DHT2211236/pinake/releases/download/v2.3.0-preview.1/pinake-trailer-original-audio.mp4)** · 看 pinake 如何把连拍分组、比较候选并按你的决定归档。
+**[下载宣传片（48 秒 · 原音 MP4）](https://github.com/DHT2211236/lumesift/releases/download/v2.3.0-preview.1/pinake-trailer-original-audio.mp4)** · 看 LumeSift 如何把连拍分组、比较候选并按你的决定归档。
 
 ## 从导入到归档
 
@@ -29,4 +29,4 @@ Apple 芯片 Mac · macOS 14 或更高版本 · 约 1.83 GiB · 未经 Apple 公
 
 ## 反馈
 
-欢迎在 [GitHub Issues](https://github.com/DHT2211236/pinake/issues) 报告问题或提出功能建议。报告问题时，请注明应用版本、macOS 版本、复现步骤和预期结果。请勿附上 API 密钥、私人照片或未脱敏的截图与日志。
+欢迎在 [GitHub Issues](https://github.com/DHT2211236/lumesift/issues) 报告问题或提出功能建议。报告问题时，请注明应用版本、macOS 版本、复现步骤和预期结果。请勿附上 API 密钥、私人照片或未脱敏的截图与日志。
