@@ -14,6 +14,8 @@ Apple 芯片 Mac · macOS 14 或更高版本 · 约 1.83 GiB · 未经 Apple 公
 
 **[下载宣传片（48 秒 · 原音 MP4）](https://github.com/DHT2211236/lumesift/releases/download/v2.3.0-preview.1/pinake-trailer-original-audio.mp4)** · 看 LumeSift 如何把连拍分组、比较候选并按你的决定归档。
 
+**[查看全部 8 支宣传视频](https://github.com/DHT2211236/lumesift/releases/tag/media-2026-12-06)** · 包含品牌主片、功能演示和横竖版短片，发布页附 SHA-256 校验清单。
+
 ## 从导入到归档
 
 1. **导入照片。** 大批量拍摄可按 100 张或 150 张拆成小任务，也可以一次处理。
