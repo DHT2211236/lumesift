@@ -1,0 +1,55 @@
+.onboarding-help {
+  display: inline-flex; align-items: center; justify-content:center; gap: 6px;
+  min-height: 32px; flex-shrink: 0; white-space: nowrap; margin-inline-start: 4px;
+}
+.onboarding-help > [aria-hidden] { font-weight: 700; }
+.site-header .onboarding-help { margin-inline-start: 10px; }
+#view-archive-error > .onboarding-help { display:flex; margin: 8px 18px 0 auto; }
+body.tutorial-open .onboarding-help { visibility: hidden; }
+.onboarding-menu {
+  width: min(460px, calc(100vw - 40px)); max-height: calc(100vh - 48px);
+  overflow: hidden; padding: 0; border: 1px solid #d7d2ca; border-radius: 16px;
+  color: #2a2824; background: #faf8f2; font: inherit;
+}
+.onboarding-menu[open] { display: flex; flex-direction: column; }
+.onboarding-menu::backdrop { background: rgb(0 0 0 / 42%); }
+.onboarding-menu-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px 12px; }
+.onboarding-menu-header h2 { margin: 0; font-size: 18px; }
+.onboarding-menu-header button { flex-shrink: 0; }
+.onboarding-menu-body { min-height: 0; overflow-y: auto; padding: 2px 24px 18px; }
+.onboarding-menu p { font-size: 13px; line-height: 1.7; }
+.onboarding-chapters { display: grid; gap: 8px; margin: 20px 0; }
+.onboarding-chapters button {
+  text-align: left; padding: 12px; border: 1px solid #d7d2ca; border-radius: 8px;
+  color: inherit; background: transparent; font: inherit; cursor: pointer;
+}
+.onboarding-chapters button:hover { background: #eee9df; }
+.driver-popover.pianke-onboarding {
+  max-width: min(360px, calc(100vw - 32px)); padding: 22px; border-radius: 12px;
+  max-height: calc(100vh - 24px); box-sizing: border-box; overflow: auto;
+  color: #2a2824; background: #faf8f2; font-family: inherit;
+}
+.pianke-onboarding .driver-popover-title { font-size: 19px; font-family: inherit; }
+.pianke-onboarding .driver-popover-description { margin-top: 12px; font-size: 14px; line-height: 1.8; font-family: inherit; }
+.pianke-onboarding .driver-popover-footer { margin-top: 20px; }
+.pianke-onboarding .driver-popover-footer button { font: inherit; font-size: 12px; text-shadow: none; }
+.pianke-onboarding .driver-popover-next-btn { background: #a6302c; color: white; border-color: #a6302c; }
+.pianke-onboarding .driver-popover-next-btn:hover { background: #8e2420; }
+.pianke-onboarding .onboarding-skip {
+  display: block; margin: 12px auto 0; min-height: 28px; padding: 4px 10px; border: 0; background: transparent;
+  color: #6f685e; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer;
+}
+.onboarding-menu button:focus-visible, .onboarding-help:focus-visible,
+.pianke-onboarding button:focus-visible { outline: 2px solid #a6302c; outline-offset: 3px; }
+.provider-setup-prompt {
+  padding: 12px 14px; border-left: 3px solid #a6302c; border-radius: 6px;
+  background: #f3ede1; color: #59544c; font-size: 13px; line-height: 1.7;
+}
+.provider-usage-help { color: #59544c; font-size: 13px; line-height: 1.8; }
+.provider-usage-help summary { cursor: pointer; padding: 8px 0; }
+.provider-usage-help p { margin: 8px 0; overflow-wrap: anywhere; }
+.provider-dialog .provider-field-help { margin: -5px 0 12px; color: #70675e; font-size: 12px; line-height: 1.6; }
+@media (max-width: 760px) {
+  .onboarding-help { min-width: 32px; padding-inline: 8px !important; }
+  .onboarding-help-label { display: none; }
+}

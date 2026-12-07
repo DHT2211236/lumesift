@@ -1,0 +1,1951 @@
+{
+ "about": "第 9 轮按钮对照余项（77 行待验收中，除 41 行配方已含的 K07、H02、H45、H46、C24）。category：实点／存在性／真机待测／阻塞／建议不适用。由 handoff/build_recipes_77.py 生成，action_map_verify.py 执行。",
+ "recipes": [
+  {
+   "id": "T15",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "task-delete",
+    "arg": "acc-stopped",
+    "label": "删除任务记录"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "删除「acc-stopped」的记录？"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/delete_jobs"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"task-sel\"]:has-text(\"acc-stopped\")",
+     "wait": 1200
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7393–7396 taskCanDelete / 8056 / 8171",
+   "note": "已中断、非待复核的任务才显示「删除任务记录」"
+  },
+  {
+   "id": "T35",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "resume-redo",
+    "label": "重新分析…"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "js": "!document.querySelector('#resume-confirm .resume-redo-panel').hidden",
+     "desc": "重新分析面板展开"
+    },
+    {
+     "type": "text",
+     "selector": "#resume-confirm [data-resume=\"go\"]",
+     "text": "确认重新分析"
+    },
+    {
+     "type": "text",
+     "selector": "#resume-confirm [data-resume=\"restart\"]",
+     "text": "收起"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/resume"
+    }
+   ],
+   "setup": [
+    {
+     "js": "void resumeTask('acc-proc-stopped')",
+     "wait": 1500
+    },
+    {
+     "expect_dialog": "继续「acc-proc-stopped」",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7763–7772 updateAction / 7847",
+   "owner": "继续「acc-proc-stopped」",
+   "note": "改用评级途中中止、无会话记录的 acc-proc-stopped；acc-stopped 已有分组会话，后端判为只能恢复（restore_only），按设计不显示「重新分析…」"
+  },
+  {
+   "id": "T36",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "resume-confirm",
+    "label": "确认继续"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "继续「acc-stopped」"
+    },
+    {
+     "type": "request",
+     "path": "/api/resume"
+    },
+    {
+     "type": "toast",
+     "text": "已从断点继续「acc-stopped」，沿用原设置和结果。"
+    }
+   ],
+   "setup": [
+    {
+     "js": "void resumeTask('acc-stopped')",
+     "wait": 1500
+    },
+    {
+     "expect_dialog": "继续「acc-stopped」",
+     "timeout": 10000
+    },
+    {
+     "wait_enabled": "#resume-confirm [data-resume=\"go\"]",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7848–7873",
+   "owner": "继续「acc-stopped」",
+   "note": "任务名按夹具（预览「港口黄昏」）",
+   "timeout": 10000
+  },
+  {
+   "id": "T37",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "resume-redo",
+    "label": "收起"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "js": "document.querySelector('#resume-confirm .resume-redo-panel').hidden",
+     "desc": "重新分析面板收起"
+    },
+    {
+     "type": "text",
+     "selector": "#resume-confirm [data-resume=\"go\"]",
+     "text": "确认继续"
+    }
+   ],
+   "setup": [
+    {
+     "js": "void resumeTask('acc-proc-stopped')",
+     "wait": 1500
+    },
+    {
+     "expect_dialog": "继续「acc-proc-stopped」",
+     "timeout": 10000
+    },
+    {
+     "click": "#resume-confirm [data-resume=\"restart\"]",
+     "wait": 500
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7847",
+   "owner": "继续「acc-proc-stopped」"
+  },
+  {
+   "id": "T38",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "resume-redo-ok",
+    "label": "确认重新分析"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "继续「acc-proc-stopped」"
+    },
+    {
+     "type": "request",
+     "path": "/api/resume"
+    },
+    {
+     "type": "toast",
+     "text": "已按新参数重新分析「acc-proc-stopped」，旧结果另存。"
+    }
+   ],
+   "setup": [
+    {
+     "js": "void resumeTask('acc-proc-stopped')",
+     "wait": 1500
+    },
+    {
+     "expect_dialog": "继续「acc-proc-stopped」",
+     "timeout": 10000
+    },
+    {
+     "click": "#resume-confirm [data-resume=\"restart\"]",
+     "wait": 500
+    },
+    {
+     "wait_enabled": "#resume-confirm [data-resume=\"go\"]",
+     "timeout": 12000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7848–7872",
+   "owner": "继续「acc-proc-stopped」",
+   "note": "会在夹具临时目录里重新开始分析（不联网，后续请求会失败，不影响本行判据）",
+   "timeout": 10000
+  },
+  {
+   "id": "G09",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "taskswitch-check"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "「任务切换结果未确认」横幅与「重新核对」由 task-switch.js 控制（不在交接包内），需看其状态条件后造夹具"
+  },
+  {
+   "id": "G10",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "notice-later",
+    "label": "稍后"
+   },
+   "expect": [
+    {
+     "type": "toast",
+     "text": "稍后提醒。任务继续运行。"
+    },
+    {
+     "type": "js_true",
+     "js": "!document.querySelector('#banners [data-ui-act=\"notice-later\"]')",
+     "desc": "横幅已关闭"
+    }
+   ],
+   "setup": [
+    {
+     "wait": 2500
+    },
+    {
+     "post": "/__fixture/start-bg"
+    },
+    {
+     "wait_for": "[data-ui-act=\"notice-later\"]",
+     "timeout": 15000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7454–7484",
+   "note": "页面先记下排队状态，再由测试路由把 acc-bg 改为扫描中；Part 24：运行器 post 步骤改为页面内 fetch（应用拒绝无 Origin 的 POST）"
+  },
+  {
+   "id": "G11",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "notice-open",
+    "label": "打开任务"
+   },
+   "expect": [
+    {
+     "type": "view",
+     "view": "tasks"
+    },
+    {
+     "type": "js_true",
+     "js": "[...document.querySelectorAll('[data-ui-act=\"task-sel\"][aria-current=\"true\"]')].some(e => e.innerText.includes('acc-bg'))",
+     "desc": "任务页选中 acc-bg"
+    }
+   ],
+   "setup": [
+    {
+     "wait": 2500
+    },
+    {
+     "post": "/__fixture/start-bg"
+    },
+    {
+     "wait_for": "[data-ui-act=\"notice-later\"]",
+     "timeout": 15000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7478–7481 openTaskPanel",
+   "timeout": 6000,
+   "note": "Part 24：运行器 post 步骤改为页面内 fetch（应用拒绝无 Origin 的 POST）"
+  },
+  {
+   "id": "G12",
+   "category": "实点",
+   "page": "menu",
+   "control": {
+    "marker": "tour-menu",
+    "label": "一分钟入门 ▾"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "拾光 · LumeSift 使用教程"
+    },
+    {
+     "type": "js_true",
+     "js": "![...document.querySelectorAll('.driver-popover')].some(e => e.checkVisibility())",
+     "desc": "教程卡片收起"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"tour-open\"]"
+    },
+    {
+     "expect_dialog": "拾光 · LumeSift 使用教程"
+    },
+    {
+     "click": "[data-ui-act=\"tour-ch\"]:has-text(\"一分钟入门\")"
+    },
+    {
+     "wait_for": ".driver-popover",
+     "timeout": 6000
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "note": "onboarding.js 不在交接包内；教程卡片为 driver.js 1.14（标题 .driver-popover-title、进度 .driver-popover-progress-text），文字依据预览摘要，需本机复跑确认"
+  },
+  {
+   "id": "G13",
+   "category": "实点",
+   "page": "menu",
+   "control": {
+    "marker": "tour-close",
+    "label": "关闭教程"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "js": "![...document.querySelectorAll('.driver-popover')].some(e => e.checkVisibility())",
+     "desc": "教程卡片已关闭"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"tour-open\"]"
+    },
+    {
+     "expect_dialog": "拾光 · LumeSift 使用教程"
+    },
+    {
+     "click": "[data-ui-act=\"tour-ch\"]:has-text(\"一分钟入门\")"
+    },
+    {
+     "wait_for": ".driver-popover",
+     "timeout": 6000
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "note": "onboarding.js 不在交接包内；教程卡片为 driver.js 1.14（标题 .driver-popover-title、进度 .driver-popover-progress-text），文字依据预览摘要，需本机复跑确认"
+  },
+  {
+   "id": "G14",
+   "category": "实点",
+   "page": "url:/",
+   "control": {
+    "marker": "tour-close",
+    "label": "跳过入门"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "js": "![...document.querySelectorAll('.driver-popover')].some(e => e.checkVisibility())",
+     "desc": "入门卡片已关闭"
+    }
+   ],
+   "setup": [
+    {
+     "wait_for": "[data-ui-act=\"tour-close\"]",
+     "label": "跳过入门",
+     "timeout": 15000
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "note": "全新用户首次自动入门才有「跳过入门」；夹具以 PARITY_FIXTURE_FRESH_USER=1 不标记已看过教程。第 8 轮误列为 macOS 专属。onboarding.js 不在交接包内；教程卡片为 driver.js 1.14（标题 .driver-popover-title、进度 .driver-popover-progress-text），文字依据预览摘要，需本机复跑确认；Part 24：直接打开首页，不走 parity_nav（其首页导航会点掉「跳过入门」）",
+   "fixture_env": {
+    "PARITY_FIXTURE_FRESH_USER": "1"
+   }
+  },
+  {
+   "id": "G15",
+   "category": "实点",
+   "page": "menu",
+   "control": {
+    "marker": "tour-step",
+    "arg": "-1",
+    "label": "上一步"
+   },
+   "expect": [
+    {
+     "type": "text",
+     "selector": ".driver-popover-progress-text",
+     "text": "1 / 3"
+    },
+    {
+     "type": "text",
+     "selector": ".driver-popover-title",
+     "text": "拾光做什么"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"tour-open\"]"
+    },
+    {
+     "expect_dialog": "拾光 · LumeSift 使用教程"
+    },
+    {
+     "click": "[data-ui-act=\"tour-ch\"]:has-text(\"一分钟入门\")"
+    },
+    {
+     "wait_for": ".driver-popover",
+     "timeout": 6000
+    },
+    {
+     "click": ".driver-popover [data-ui-act=\"tour-step\"][data-ui-arg=\"1\"]",
+     "wait": 800
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "note": "onboarding.js 不在交接包内；教程卡片为 driver.js 1.14（标题 .driver-popover-title、进度 .driver-popover-progress-text），文字依据预览摘要，需本机复跑确认"
+  },
+  {
+   "id": "G16",
+   "category": "实点",
+   "page": "menu",
+   "control": {
+    "marker": "tour-step",
+    "arg": "1",
+    "label": "下一步"
+   },
+   "expect": [
+    {
+     "type": "text",
+     "selector": ".driver-popover-progress-text",
+     "text": "2 / 3"
+    },
+    {
+     "type": "text",
+     "selector": ".driver-popover-title",
+     "text": "三个模式"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"tour-open\"]"
+    },
+    {
+     "expect_dialog": "拾光 · LumeSift 使用教程"
+    },
+    {
+     "click": "[data-ui-act=\"tour-ch\"]:has-text(\"一分钟入门\")"
+    },
+    {
+     "wait_for": ".driver-popover",
+     "timeout": 6000
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "note": "onboarding.js 不在交接包内；教程卡片为 driver.js 1.14（标题 .driver-popover-title、进度 .driver-popover-progress-text），文字依据预览摘要，需本机复跑确认"
+  },
+  {
+   "id": "G17",
+   "category": "实点",
+   "page": "menu",
+   "control": {
+    "marker": "tour-menu",
+    "label": "关闭"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "拾光 · LumeSift 使用教程"
+    },
+    {
+     "type": "text",
+     "selector": ".driver-popover-progress-text",
+     "text": "1 / 3"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"tour-open\"]"
+    },
+    {
+     "expect_dialog": "拾光 · LumeSift 使用教程"
+    },
+    {
+     "click": "[data-ui-act=\"tour-ch\"]:has-text(\"一分钟入门\")"
+    },
+    {
+     "wait_for": ".driver-popover",
+     "timeout": 6000
+    },
+    {
+     "click": ".driver-popover [data-ui-act=\"tour-menu\"]"
+    },
+    {
+     "expect_dialog": "拾光 · LumeSift 使用教程"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "拾光 · LumeSift 使用教程",
+   "note": "index.html:889 #onboarding-menu-close；onboarding.js 不在交接包内；教程卡片为 driver.js 1.14（标题 .driver-popover-title、进度 .driver-popover-progress-text），文字依据预览摘要，需本机复跑确认"
+  },
+  {
+   "id": "G18",
+   "category": "实点",
+   "page": "menu",
+   "control": {
+    "marker": "tour-ch",
+    "label": "一分钟入门"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "拾光 · LumeSift 使用教程"
+    },
+    {
+     "type": "text",
+     "selector": ".driver-popover-progress-text",
+     "text": "1 / 3"
+    },
+    {
+     "type": "text",
+     "selector": ".driver-popover-title",
+     "text": "拾光做什么"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"tour-open\"]"
+    },
+    {
+     "expect_dialog": "拾光 · LumeSift 使用教程"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "拾光 · LumeSift 使用教程",
+   "note": "onboarding.js 不在交接包内；教程卡片为 driver.js 1.14（标题 .driver-popover-title、进度 .driver-popover-progress-text），文字依据预览摘要，需本机复跑确认"
+  },
+  {
+   "id": "W23",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "op-strategy",
+    "arg": "继续原操作"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    },
+    {
+     "type": "js_true",
+     "js": "document.querySelector('[data-ui-act=\"op-strategy\"][data-ui-arg=\"从头检查\"]').getAttribute('aria-pressed') === 'false'",
+     "desc": "「从头检查」取消选中"
+    }
+   ],
+   "setup": [
+    {
+     "js": "enterTask('acc-lastop')",
+     "wait": 2500
+    },
+    {
+     "click": "#btn-ai-apply",
+     "wait": 1200
+    },
+    {
+     "click": "[data-ui-act=\"op-strategy\"][data-ui-arg=\"从头检查\"]",
+     "wait": 400
+    }
+   ],
+   "platform": "chromium",
+   "source": "index.html:871–872；operation-menu.js:264",
+   "owner": "写入／归档",
+   "note": "「继续原操作」默认已选中，先切到「从头检查」再点回"
+  },
+  {
+   "id": "W22",
+   "category": "存在性",
+   "page": "home",
+   "control": {
+    "marker": "src-locate",
+    "label": "重新定位原片…",
+    "kind": "presence"
+   },
+   "expect": [],
+   "setup": [
+    {
+     "js": "enterTask('acc-offline')",
+     "wait": 2500
+    },
+    {
+     "click": "#btn-ai-apply",
+     "wait": 1200
+    }
+   ],
+   "platform": "chromium+macos",
+   "source": "rating-write-source.js:110–141；index.html:853",
+   "owner": "写入／归档",
+   "why": "点击会让后端打开本机文件夹选择窗口（macOS 为系统面板），自动化不点；选择后的核对与「重新定位原片」确认框需 macOS 真机"
+  },
+  {
+   "id": "W27",
+   "category": "真机待测",
+   "page": "home",
+   "control": {
+    "marker": "src-use",
+    "label": "使用此位置"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "macos",
+   "source": "rating-write-source.js:150–166",
+   "why": "依赖 W22 在系统文件夹面板里选出新位置"
+  },
+  {
+   "id": "S05",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "pre-filter",
+    "pick": "nth:1"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "desc": "第 1 个原因芯片选中且仅它选中；可见卡片数等于芯片计数，卡片原因都等于该芯片",
+     "js": "(() => { const chips = [...document.querySelectorAll('[data-ui-act=\"pre-filter\"]')]; const sel = chips.filter(c => c.getAttribute('aria-selected') === 'true'); if (sel.length !== 1 || chips.indexOf(sel[0]) !== 1) return false; const reason = sel[0].dataset.uiArg, count = Number(sel[0].querySelector('.count').textContent); const cards = [...document.querySelectorAll('[data-ui-act=\"pre-keep\"]')].filter(c => c.checkVisibility()); return count > 0 && cards.length === count && cards.every(c => c.querySelector('.tl .badge')?.textContent === reason); })()"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#workspace-tasks",
+     "wait": 600
+    },
+    {
+     "js": "[...document.querySelectorAll('#workspace-task-directory [data-ui-act=\"task-sel\"]')].find(e => e.textContent.includes('acc-prescreen')).click()",
+     "wait": 600
+    },
+    {
+     "click": "#task-list button.task-enter",
+     "label": "进入初筛复核",
+     "wait": 2500
+    },
+    {
+     "wait_for": "[data-ui-act=\"pre-filter\"]",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:4078–4100 renderPrescreenChips",
+   "note": "夹具修正：设完初筛标志后重新推导阶段（此前停在选片阶段）；筛选按钮为 role=tab、aria-selected（app.js:4086–4098）；Part 24：原因来自数据（夹具取 quality.REASON_LABELS），配方按位置取芯片、按数据核对，不写预览示例原因；Part 24：经任务列表「进入初筛复核」进入（控制台直接调用 enterTask 时提交结果被丢弃）"
+  },
+  {
+   "id": "S06",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "pre-filter",
+    "pick": "nth:2"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "desc": "第 2 个原因芯片选中且仅它选中；可见卡片数等于芯片计数，卡片原因都等于该芯片",
+     "js": "(() => { const chips = [...document.querySelectorAll('[data-ui-act=\"pre-filter\"]')]; const sel = chips.filter(c => c.getAttribute('aria-selected') === 'true'); if (sel.length !== 1 || chips.indexOf(sel[0]) !== 2) return false; const reason = sel[0].dataset.uiArg, count = Number(sel[0].querySelector('.count').textContent); const cards = [...document.querySelectorAll('[data-ui-act=\"pre-keep\"]')].filter(c => c.checkVisibility()); return count > 0 && cards.length === count && cards.every(c => c.querySelector('.tl .badge')?.textContent === reason); })()"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#workspace-tasks",
+     "wait": 600
+    },
+    {
+     "js": "[...document.querySelectorAll('#workspace-task-directory [data-ui-act=\"task-sel\"]')].find(e => e.textContent.includes('acc-prescreen')).click()",
+     "wait": 600
+    },
+    {
+     "click": "#task-list button.task-enter",
+     "label": "进入初筛复核",
+     "wait": 2500
+    },
+    {
+     "wait_for": "[data-ui-act=\"pre-filter\"]",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:4078–4100 renderPrescreenChips",
+   "note": "夹具修正：设完初筛标志后重新推导阶段（此前停在选片阶段）；筛选按钮为 role=tab、aria-selected（app.js:4086–4098）；Part 24：原因来自数据（夹具取 quality.REASON_LABELS），配方按位置取芯片、按数据核对，不写预览示例原因；Part 24：经任务列表「进入初筛复核」进入（控制台直接调用 enterTask 时提交结果被丢弃）"
+  },
+  {
+   "id": "S07",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "pre-filter",
+    "pick": "nth:3"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "desc": "第 3 个原因芯片选中且仅它选中；可见卡片数等于芯片计数，卡片原因都等于该芯片",
+     "js": "(() => { const chips = [...document.querySelectorAll('[data-ui-act=\"pre-filter\"]')]; const sel = chips.filter(c => c.getAttribute('aria-selected') === 'true'); if (sel.length !== 1 || chips.indexOf(sel[0]) !== 3) return false; const reason = sel[0].dataset.uiArg, count = Number(sel[0].querySelector('.count').textContent); const cards = [...document.querySelectorAll('[data-ui-act=\"pre-keep\"]')].filter(c => c.checkVisibility()); return count > 0 && cards.length === count && cards.every(c => c.querySelector('.tl .badge')?.textContent === reason); })()"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#workspace-tasks",
+     "wait": 600
+    },
+    {
+     "js": "[...document.querySelectorAll('#workspace-task-directory [data-ui-act=\"task-sel\"]')].find(e => e.textContent.includes('acc-prescreen')).click()",
+     "wait": 600
+    },
+    {
+     "click": "#task-list button.task-enter",
+     "label": "进入初筛复核",
+     "wait": 2500
+    },
+    {
+     "wait_for": "[data-ui-act=\"pre-filter\"]",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:4078–4100 renderPrescreenChips",
+   "note": "夹具修正：设完初筛标志后重新推导阶段（此前停在选片阶段）；筛选按钮为 role=tab、aria-selected（app.js:4086–4098）；Part 24：原因来自数据（夹具取 quality.REASON_LABELS），配方按位置取芯片、按数据核对，不写预览示例原因；Part 24：经任务列表「进入初筛复核」进入（控制台直接调用 enterTask 时提交结果被丢弃）"
+  },
+  {
+   "id": "S03",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "pre-continue"
+   },
+   "expect": [
+    {
+     "type": "toast",
+     "text_re": "已提交初筛：保留 \\d+ 张，放手 \\d+ 张。"
+    },
+    {
+     "type": "view",
+     "view": "preview"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#workspace-tasks",
+     "wait": 600
+    },
+    {
+     "js": "[...document.querySelectorAll('#workspace-task-directory [data-ui-act=\"task-sel\"]')].find(e => e.textContent.includes('acc-prescreen')).click()",
+     "wait": 600
+    },
+    {
+     "click": "#task-list button.task-enter",
+     "label": "进入初筛复核",
+     "wait": 2500
+    },
+    {
+     "wait_for": "[data-ui-act=\"pre-filter\"]",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:4460–4477 submitPrescreen",
+   "note": "夹具修正：设完初筛标志后重新推导阶段（此前停在选片阶段）；筛选按钮为 role=tab、aria-selected（app.js:4086–4098）；按钮文字随张数变化，按标记定位；Part 24：经任务列表「进入初筛复核」进入（控制台直接调用 enterTask 时提交结果被丢弃）",
+   "timeout": 10000
+  },
+  {
+   "id": "S08",
+   "category": "建议不适用",
+   "page": "home",
+   "control": {
+    "marker": "pre-filter",
+    "arg": "构图重复"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "na-candidate",
+   "source": "",
+   "why": "「构图重复」是预览示例原因（audit-exceptions.txt 已登记），真实原因由本地分析引擎给出；筛选行为与 S05–S07 相同。建议标「不适用」，需用户同意"
+  },
+  {
+   "id": "P05",
+   "category": "实点",
+   "page": "processing",
+   "control": {
+    "marker": "score-detail",
+    "label": "详情",
+    "pick": "first"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title_re": "评分明细 · .+"
+    },
+    {
+     "type": "js_true",
+     "desc": "弹窗标题里的照片就是被点的那一行",
+     "js": "(() => { const t = [...document.querySelectorAll('dialog[open] h2, dialog[open] h3')].map(h => h.textContent.trim()).find(x => x.startsWith('评分明细 · ')); if (!t) return false; const n = t.slice(6).trim().replace(/\\.[^.]+$/, ''); return n.length > 0 && (window.__verifyRow || '').includes(n); })()"
+    }
+   ],
+   "setup": [
+    {
+     "js": "window.__verifyRow = (() => { const b = [...document.querySelectorAll('[data-ui-act=\"score-detail\"]')].find(e => e.checkVisibility() && e.textContent.trim() === '详情'); const row = b && (b.closest('[data-ui=\"log-row\"]') || b.parentElement); return row ? row.textContent : ''; })()",
+     "wait": 200
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:2990–3052 openScoreDetail",
+   "note": "第 9 轮以标题前 4 字误判；改为核对标题里的文件名与被点行一致（Part 24：照片墙格子只显示主文件名，比对去掉标题前缀后的空格与扩展名）"
+  },
+  {
+   "id": "P11",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "proc-resume",
+    "label": "继续任务"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "继续「acc-proc-stopped」"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/resume"
+    }
+   ],
+   "setup": [
+    {
+     "js": "enterTask('acc-proc-stopped')",
+     "wait": 2500
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7554–7565 resumeTask → openResumeConfirmation",
+   "note": "真实应用先弹继续确认框（与任务页 T35–T38 同一个），预览直接提示「已从断点继续。」；候选 R-11 待用户决定",
+   "timeout": 8000
+  },
+  {
+   "id": "P18",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "api-probe",
+    "label": "测试并加入列表"
+   },
+   "expect": [
+    {
+     "type": "text",
+     "selector": "dialog[open] .decision-probe-status",
+     "text": "先填写模型 ID。"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/llm_probe"
+    }
+   ],
+   "setup": [
+    {
+     "js": "enterTask('acc-api')",
+     "wait": 2500
+    },
+    {
+     "click": "[data-ui-act=\"api-resume\"]"
+    },
+    {
+     "expect_dialog": "恢复评级",
+     "timeout": 8000
+    },
+    {
+     "click_all": "dialog[open] .decision-manual:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:3373–3387 addManualDecisionModel",
+   "owner": "恢复评级",
+   "note": "part23 按预览修正提示文案（原为「请填写模型 ID」）；按钮在折叠的「手动填写模型」内"
+  },
+  {
+   "id": "P07",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "「回到最新」只在用户滚离日志末尾后又有新结果时出现（app.js:2704–2846）；夹具日志是静态的，需新增推送新结果的测试路由，且处理中页面由 processing-view.js 渲染（不在交接包内）"
+  },
+  {
+   "id": "P09",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "「回到当前」在 processing-view.js（不在交接包内）"
+  },
+  {
+   "id": "P20",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "/api/job_decision 需要暂停中的请求控制器（app.py job_decision：job.request_control）；夹具需按 pic_selecter/llm_runtime.py 的 TaskControl 构造（不在交接包内）"
+  },
+  {
+   "id": "P21",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "同 P20；另需「内容审核拒绝」暂停的任务（can_skip_content，app.py:7221–7222），否则按钮按设计禁用"
+  },
+  {
+   "id": "P23",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "同 P20"
+  },
+  {
+   "id": "D06",
+   "category": "实点",
+   "page": "done",
+   "control": {
+    "marker": "recall",
+    "label": "召回",
+    "pick": "first"
+   },
+   "expect": [
+    {
+     "type": "toast",
+     "text_re": "已召回 .+，它会回到本任务结果中。"
+    },
+    {
+     "type": "request",
+     "path": "/api/restore_rejected"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "app.js:6570–6586",
+   "note": "文件名按夹具（预览 C102）"
+  },
+  {
+   "id": "D10",
+   "category": "实点",
+   "page": "done",
+   "control": {
+    "marker": "wm-step",
+    "arg": "-1"
+   },
+   "expect": [
+    {
+     "type": "text",
+     "selector": "#wm-preview-title",
+     "text_re": "^.+ · 1 / \\d+$"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"wm-open\"]"
+    },
+    {
+     "expect_dialog": "相机水印",
+     "timeout": 8000
+    },
+    {
+     "wait_enabled": "#wm-next",
+     "timeout": 10000
+    },
+    {
+     "click": "#wm-next",
+     "wait": 1500
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7109–7136 / 7296",
+   "owner": "相机水印",
+   "note": "先下一张再上一张；文件名与总数按夹具（预览 C019.HIF · 3 / 9）",
+   "timeout": 8000
+  },
+  {
+   "id": "D01",
+   "category": "存在性",
+   "page": "done",
+   "control": {
+    "marker": "open-folder",
+    "label": "打开文件夹",
+    "kind": "presence"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "chromium+macos",
+   "source": "app.js btn-open-folder",
+   "why": "点击后由后端在访达打开结果目录，结果在网页之外；访达是否打开到正确目录需 macOS 真机"
+  },
+  {
+   "id": "D15",
+   "category": "存在性",
+   "page": "done",
+   "control": {
+    "marker": "open-folder",
+    "label": "打开导出文件夹",
+    "kind": "presence"
+   },
+   "expect": [],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"wm-open\"]"
+    },
+    {
+     "expect_dialog": "相机水印",
+     "timeout": 8000
+    },
+    {
+     "click": "#wm-start"
+    },
+    {
+     "wait_for": "#wm-open-out",
+     "timeout": 30000
+    }
+   ],
+   "platform": "chromium+macos",
+   "source": "app.js:7178/7237 wmOpenOut",
+   "owner": "相机水印",
+   "why": "导出完成后才出现；点击后在访达打开导出目录，需 macOS 真机"
+  },
+  {
+   "id": "D13",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "wm-stop"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "「停止导出」只在导出进行中出现；夹具只有几张小照片，导出瞬间完成，需构造足够慢的导出（更多、更大的照片）再写配方"
+  },
+  {
+   "id": "E01",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "arch-recheck"
+   },
+   "expect": [
+    {
+     "type": "toast",
+     "text_re": "已重新检查：\\d+ 张已到位，\\d+ 张未处理。没有提交新操作。"
+    }
+   ],
+   "setup": [
+    {
+     "js": "enterTask('acc-archive')",
+     "wait": 3000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:6405–6420",
+   "note": "张数按夹具（预览 61 / 12）",
+   "timeout": 8000
+  },
+  {
+   "id": "E02",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "arch-retry"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "移动照片？"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/confirm_prescreen"
+    }
+   ],
+   "setup": [
+    {
+     "js": "enterTask('acc-archive')",
+     "wait": 3000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:6446–6448",
+   "note": "移动模式有待写入结果时，真实应用先确认「移动照片？」，预览没有这一步；候选 R-12 待用户决定",
+   "timeout": 8000
+  },
+  {
+   "id": "E03",
+   "category": "存在性",
+   "page": "prefs",
+   "control": {
+    "marker": "datadir",
+    "label": "重新定位数据目录…",
+    "kind": "presence"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "chromium+macos",
+   "source": "settings-pages.js:168；data-directory.js",
+   "why": "数据目录选择在原生外壳（data-directory.js：无原生桥接时只提示到安装版操作）；目录窗口与核对需 macOS 真机"
+  },
+  {
+   "id": "E04",
+   "category": "存在性",
+   "page": "home",
+   "control": {
+    "marker": "reconnect",
+    "kind": "presence"
+   },
+   "expect": [],
+   "setup": [
+    {
+     "goto": "/static/offline.html"
+    }
+   ],
+   "platform": "chromium+macos",
+   "source": "main.swift shiguang-retry://start",
+   "why": "连接错误页的「重新连接」走原生外壳的 shiguang-retry:// 链接，重连结果需 macOS 真机"
+  },
+  {
+   "id": "E07",
+   "category": "真机待测",
+   "page": "home",
+   "control": {
+    "marker": "datadir-ok",
+    "label": "使用此目录"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "macos",
+   "source": "",
+   "why": "原生确认窗按钮（main.swift:285）"
+  },
+  {
+   "id": "A10",
+   "category": "实点",
+   "page": "arena",
+   "control": {
+    "marker": "arena-exit"
+   },
+   "expect": [
+    {
+     "type": "toast",
+     "text": "已退出擂台，进度保留。"
+    },
+    {
+     "type": "view",
+     "view": "preview"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "arena-page.js（不在交接包内）",
+   "note": "分组预览的视图 id 为 preview（第 9 轮因映射缺少 preview 误判）"
+  },
+  {
+   "id": "A20",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "arena-single"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "需要擂台里一组只剩最后一张、单独决定去留的状态；夹具 acc-arena-single 造成了独照（进分组预览），正确状态形状要看 arena-page.js（不在交接包内）"
+  },
+  {
+   "id": "A21",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "arena-single"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "需要擂台里一组只剩最后一张、单独决定去留的状态；夹具 acc-arena-single 造成了独照（进分组预览），正确状态形状要看 arena-page.js（不在交接包内）"
+  },
+  {
+   "id": "A22",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "preview-retry"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "坏文件预览「重试」的出现条件在 arena-page.js（不在交接包内）"
+  },
+  {
+   "id": "C25",
+   "category": "存在性",
+   "page": "prefs",
+   "control": {
+    "marker": "archive-root",
+    "label": "选择目录…",
+    "kind": "presence"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "chromium+macos",
+   "source": "settings-pages.js:182–199",
+   "why": "点击打开本机文件夹选择窗口（settings-pages.js:182–199 chooseDefaultArchive），自动化不点；需 macOS 真机"
+  },
+  {
+   "id": "C48",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe-bool",
+    "arg": "enabled"
+   },
+   "expect": [
+    {
+     "type": "toggled"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"]:not([data-ui-arg]), [data-ui-act=\"prov-edit\"][data-ui-arg=\"\"]"
+    },
+    {
+     "expect_dialog": "添加供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "添加供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C55",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe-showkey",
+    "label": "显示"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "js": "[...document.querySelectorAll('[data-ui-act=\"pe-showkey\"]')].some(b => b.checkVisibility() && b.textContent.trim() === '隐藏')",
+     "desc": "按钮变为「隐藏」"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"][data-ui-arg]:not([data-ui-arg=\"\"])"
+    },
+    {
+     "expect_dialog": "编辑供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "编辑供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C57",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe",
+    "arg": "q",
+    "kind": "input",
+    "value": "glm"
+   },
+   "expect": [
+    {
+     "type": "value",
+     "value": "glm"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"][data-ui-arg]:not([data-ui-arg=\"\"])"
+    },
+    {
+     "expect_dialog": "编辑供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "编辑供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C61",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe",
+    "arg": "conc",
+    "kind": "input",
+    "value": "3"
+   },
+   "expect": [
+    {
+     "type": "value",
+     "value": "3"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"][data-ui-arg]:not([data-ui-arg=\"\"])"
+    },
+    {
+     "expect_dialog": "编辑供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "编辑供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C62",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe",
+    "arg": "rpm",
+    "kind": "input",
+    "value": "60"
+   },
+   "expect": [
+    {
+     "type": "value",
+     "value": "60"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"][data-ui-arg]:not([data-ui-arg=\"\"])"
+    },
+    {
+     "expect_dialog": "编辑供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "编辑供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C63",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe",
+    "arg": "tpm",
+    "kind": "input",
+    "value": "10000"
+   },
+   "expect": [
+    {
+     "type": "value",
+     "value": "10000"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"][data-ui-arg]:not([data-ui-arg=\"\"])"
+    },
+    {
+     "expect_dialog": "编辑供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "编辑供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C64",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe",
+    "arg": "group",
+    "kind": "input",
+    "value": "组A"
+   },
+   "expect": [
+    {
+     "type": "value",
+     "value": "组A"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"][data-ui-arg]:not([data-ui-arg=\"\"])"
+    },
+    {
+     "expect_dialog": "编辑供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "编辑供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C65",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe",
+    "arg": "think",
+    "kind": "select"
+   },
+   "expect": [
+    {
+     "type": "value_is_selected"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"][data-ui-arg]:not([data-ui-arg=\"\"])"
+    },
+    {
+     "expect_dialog": "编辑供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "编辑供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C66",
+   "category": "实点",
+   "page": "providers",
+   "control": {
+    "marker": "pe-bool",
+    "arg": "enabled"
+   },
+   "expect": [
+    {
+     "type": "toggled"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"prov-edit\"][data-ui-arg]:not([data-ui-arg=\"\"])"
+    },
+    {
+     "expect_dialog": "编辑供应商"
+    },
+    {
+     "click_all": "dialog[open] details:not([open]) > summary, [role=dialog] details:not([open]) > summary"
+    }
+   ],
+   "platform": "chromium",
+   "source": "",
+   "owner": "编辑供应商",
+   "note": "providers.js 不在交接包内；配方依据预览摘要与第 7 轮观测（弹窗「编辑供应商」），需本机复跑确认"
+  },
+  {
+   "id": "C58",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "pe-model"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "模型单选在「获取模型列表」（C56，需真实 API）之后才有选项；需真实 API 或夹具提供模型列表（providers.js 不在交接包内）"
+  },
+  {
+   "id": "C56",
+   "category": "真机待测",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "real-api",
+   "source": "",
+   "why": "「获取模型列表」向供应商接口请求，夹具地址为 .invalid 不联网；成功结果需在安装版用真实 API 供应商核对"
+  },
+  {
+   "id": "C60",
+   "category": "真机待测",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "real-api",
+   "source": "",
+   "why": "「测试图片支持」向供应商接口发测试图；成功结果需在安装版用真实 API 供应商核对"
+  },
+  {
+   "id": "C68",
+   "category": "真机待测",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "real-api",
+   "source": "",
+   "why": "保存时后端探测接口（第 8 轮：沙箱缺 openai SDK 如实报错）；成功结果需在安装版用真实 API 供应商核对"
+  },
+  {
+   "id": "C76",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "cache-open",
+    "label": "盘点可清理项目"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "清理缓存"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/cache"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#task-cancel-all"
+    },
+    {
+     "expect_dialog": "取消所有任务？"
+    },
+    {
+     "click": "dialog[open] [data-ui-act=\"confirm-ok\"]",
+     "label": "取消所有任务",
+     "wait": 2500
+    },
+    {
+     "click": "#workspace-tool-settings"
+    },
+    {
+     "click": "a[data-ui=\"settings-nav\"][href=\"#storage\"]",
+     "label": "存储与清理",
+     "wait": 1200
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:505–537",
+   "note": "有任务运行或排队时按设计只提示「请先停止任务」（第 9 轮 C76 即此）；先在任务页取消全部，再到设置 › 存储与清理；Part 24：经「设置 › 存储与清理」导航进入（直接跳 /#storage 会被当前任务视图接管）",
+   "timeout": 10000
+  },
+  {
+   "id": "C87",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "cache-opt",
+    "arg": "model"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    },
+    {
+     "type": "js_true",
+     "js": "!document.querySelector('dialog[open] [data-model-warning]').hidden",
+     "desc": "显示删除模型的提醒"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#task-cancel-all"
+    },
+    {
+     "expect_dialog": "取消所有任务？"
+    },
+    {
+     "click": "dialog[open] [data-ui-act=\"confirm-ok\"]",
+     "label": "取消所有任务",
+     "wait": 2500
+    },
+    {
+     "click": "#workspace-tool-settings"
+    },
+    {
+     "click": "a[data-ui=\"settings-nav\"][href=\"#storage\"]",
+     "label": "存储与清理",
+     "wait": 1200
+    },
+    {
+     "click": "[data-ui-act=\"cache-open\"]",
+     "label": "盘点可清理项目"
+    },
+    {
+     "expect_dialog": "清理缓存",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:539–590",
+   "owner": "清理缓存",
+   "timeout": 8000,
+   "note": "Part 24：经「设置 › 存储与清理」导航进入（直接跳 /#storage 会被当前任务视图接管）"
+  },
+  {
+   "id": "C88",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "cache-opt",
+    "arg": "legacy"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    },
+    {
+     "type": "js_true",
+     "js": "!document.querySelector('dialog[open] [data-backup-warning]').hidden",
+     "desc": "显示删除旧版备份的警告"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#task-cancel-all"
+    },
+    {
+     "expect_dialog": "取消所有任务？"
+    },
+    {
+     "click": "dialog[open] [data-ui-act=\"confirm-ok\"]",
+     "label": "取消所有任务",
+     "wait": 2500
+    },
+    {
+     "click": "#workspace-tool-settings"
+    },
+    {
+     "click": "a[data-ui=\"settings-nav\"][href=\"#storage\"]",
+     "label": "存储与清理",
+     "wait": 1200
+    },
+    {
+     "click": "[data-ui-act=\"cache-open\"]",
+     "label": "盘点可清理项目"
+    },
+    {
+     "expect_dialog": "清理缓存",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:541–590",
+   "owner": "清理缓存",
+   "timeout": 8000,
+   "note": "Part 24：经「设置 › 存储与清理」导航进入（直接跳 /#storage 会被当前任务视图接管）"
+  },
+  {
+   "id": "C89",
+   "category": "实点",
+   "page": "tasks",
+   "control": {
+    "marker": "cache-run",
+    "label": "清理缓存"
+   },
+   "expect": [
+    {
+     "type": "request",
+     "path": "/api/cache"
+    },
+    {
+     "type": "text",
+     "selector": "dialog[open] h2",
+     "text_re": "(部分)?清理完成"
+    },
+    {
+     "type": "js_true",
+     "js": "[...document.querySelectorAll('dialog[open] [data-plan] p')].some(p => p.textContent.startsWith('已释放 '))",
+     "desc": "显示「已释放 …」"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#task-cancel-all"
+    },
+    {
+     "expect_dialog": "取消所有任务？"
+    },
+    {
+     "click": "dialog[open] [data-ui-act=\"confirm-ok\"]",
+     "label": "取消所有任务",
+     "wait": 2500
+    },
+    {
+     "click": "#workspace-tool-settings"
+    },
+    {
+     "click": "a[data-ui=\"settings-nav\"][href=\"#storage\"]",
+     "label": "存储与清理",
+     "wait": 1200
+    },
+    {
+     "click": "[data-ui-act=\"cache-open\"]",
+     "label": "盘点可清理项目"
+    },
+    {
+     "expect_dialog": "清理缓存",
+     "timeout": 10000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:600–640",
+   "owner": "清理缓存",
+   "note": "只清夹具临时数据目录；Part 24：经「设置 › 存储与清理」导航进入（直接跳 /#storage 会被当前任务视图接管）",
+   "timeout": 20000
+  },
+  {
+   "id": "C90",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "cache-retry"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "「重试失败项」只在清理中有项目失败时出现；需按 pic_selecter/cache_cleanup.py（不在交接包内）构造删不掉的缓存目录"
+  },
+  {
+   "id": "C81",
+   "category": "实点",
+   "page": "about",
+   "control": {
+    "marker": "license",
+    "label": "许可原文"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "Driver.js 许可"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "settings-pages.js:280"
+  },
+  {
+   "id": "R18",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "redo-solo",
+    "label": "人工确认独照",
+    "pick": "first"
+   },
+   "expect": [
+    {
+     "type": "js_true",
+     "js": "(() => { const b = document.getElementById('btn-ai-arena'); return !!b && !b.hidden && b.textContent.trim() === '所选进入擂台 (1)'; })()",
+     "desc": "出现「所选进入擂台 (1)」"
+    }
+   ],
+   "setup": [
+    {
+     "js": "enterTask('acc-review')",
+     "wait": 3000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:5073 / 5509–5510"
+  },
+  {
+   "id": "R20",
+   "category": "实点",
+   "page": "home",
+   "control": {
+    "marker": "arena-selected"
+   },
+   "expect": [
+    {
+     "type": "view",
+     "view": "arena"
+    }
+   ],
+   "setup": [
+    {
+     "js": "enterTask('acc-review')",
+     "wait": 3000
+    },
+    {
+     "click": "[data-ui-act=\"redo-solo\"]",
+     "wait": 800
+    }
+   ],
+   "platform": "chromium",
+   "source": "index.html:554；app.js openSelectedAiArena",
+   "timeout": 8000
+  },
+  {
+   "id": "R01",
+   "category": "真机待测",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "real-api",
+   "source": "",
+   "why": "「一键补评」向 API 重新请求失败照片；夹具不联网，补评结果需在安装版用真实 API 核对"
+  },
+  {
+   "id": "R19",
+   "category": "真机待测",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "real-api",
+   "source": "",
+   "why": "单张「补评」向 API 重新请求；夹具不联网，补评结果需在安装版用真实 API 核对"
+  },
+  {
+   "id": "R25",
+   "category": "真机待测",
+   "page": "home",
+   "control": {
+    "marker": "-"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "real-api",
+   "source": "",
+   "why": "「取消补评」需要补评正在进行（依赖 R01/R19 的真实请求）；夹具不联网，补评结果需在安装版用真实 API 核对"
+  },
+  {
+   "id": "R23",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "accept-check"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "需要「接受请求已到达后端、但响应丢失」的状态（accept-operation.js：待确认操作存在浏览器本地，之后自动轮询状态）；计划用 Playwright 放行请求后丢弃响应来模拟，需先试跑确定时序"
+  },
+  {
+   "id": "R24",
+   "category": "阻塞",
+   "page": "home",
+   "control": {
+    "marker": "accept-release"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "blocked",
+   "source": "",
+   "why": "需要「接受请求已到达后端、但响应丢失」的状态（accept-operation.js：待确认操作存在浏览器本地，之后自动轮询状态）；计划用 Playwright 放行请求后丢弃响应来模拟，需先试跑确定时序"
+  }
+ ]
+}

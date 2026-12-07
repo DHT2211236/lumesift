@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-gray="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>拾光 · 首页</title>
+<link rel="icon" type="image/png" href="/static/lumesift-app-icon.png">
+<link rel="stylesheet" href="/static/legacy.css">
+<link rel="stylesheet" href="/static/lumesift-ui.css">
+</head>
+<body data-view="landing">
+
+<header class="topbar" id="topbar" data-ui="topbar">
+  <a class="brand" href="#home" id="workspace-brand" aria-label="拾光 首页"><span class="mark" aria-hidden="true" data-ui="brand-mark"></span><span class="word" data-ui="brand-word">拾光</span></a>
+  <nav class="nav" aria-label="主导航"><a href="#home" id="workspace-home" aria-current="page" data-ui="nav-item">首页</a><a href="#tasks" id="workspace-tasks" data-ui="nav-item">任务</a><a href="#stats" id="workspace-tool-statistics" data-ui="nav-item">统计</a><a href="#prefs" id="workspace-tool-settings" data-ui="nav-item">设置</a></nav>
+  <div class="top-right">
+    <a class="runchip" href="#processing" id="running-job" data-ui="run-chip" data-tip="正在运行的任务。点开查看处理进度；离开页面不会中止后台分析" hidden>
+      <span class="dot"></span><span class="lbl"></span><span class="num"></span>
+    </a>
+    <details class="menu" id="help-menu">
+      <summary class="iconbtn" aria-label="帮助" data-ui="help-button" data-tip="使用教程、快捷键、许可与版本信息"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.2 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></summary>
+      <div class="pop down" data-ui="menu">
+        <button type="button" id="workspace-tool-help" data-ui="menu-item" data-ui-act="tour-open" data-tip="打开教程目录，可选任意章节；不会处理照片或调用接口">使用教程 <span class="muted small"></span></button>
+        <button type="button" id="workspace-tool-keys" data-ui="menu-item" data-ui-act="keys-open" data-tip="查看全部键盘快捷键">快捷键 <kbd class="kbd">?</kbd></button>
+        <div class="sep"></div>
+        <button type="button" id="btn-clear-cache" data-ui="menu-item" data-ui-act="nav" data-ui-arg="storage" data-tip="盘点并清理缓存；默认保留原片、进度、评级和 API 配置">清理缓存…</button>
+        <button type="button" id="workspace-tool-notices" data-ui="menu-item" data-ui-act="nav" data-ui-arg="about" data-tip="第三方组件的许可和项目主页">第三方许可与来源</button>
+        <button type="button" id="workspace-tool-about" data-ui="menu-item" data-ui-act="about-open" data-tip="显示应用名和版本信息">关于 拾光 · LumeSift</button>
+      </div>
+    </details>
+  </div>
+</header>
+<div id="banners">
+  <div class="page wide" id="task-switch-banner" style="padding-bottom:0;padding-top:12px" hidden>
+    <div class="banner warn" role="status" id="task-switch-status"><span><b id="task-switch-title">任务切换结果未确认。</b><span id="task-switch-detail">在核对服务端当前任务之前，针对照片的操作已暂停。</span></span><div class="row"><button class="btn sm" type="button" id="task-switch-recheck" data-tip="重新查询服务端当前任务身份；核对完成前不要提交照片操作">重新核对</button></div></div>
+  </div>
+  <template id="task-start-notice">
+    <div class="page wide" style="padding-bottom:0;padding-top:12px">
+      <div class="banner info" role="status">
+        <span><b data-notice-task></b>已开始分析。</span>
+        <div class="row">
+          <button class="btn sm quiet" type="button" data-ui-act="notice-later" data-tip="推迟打开；关闭提示不会结束任务">稍后</button>
+          <button class="btn sm" type="button" data-ui-act="notice-open" data-tip="前往这个任务">打开任务</button>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+<main id="stage" tabindex="-1">
+
+<!-- ============ 全局引擎状态徽章 ============ -->
+<div id="status-badge" class="status-badge" hidden>
+  <span class="status-dot"></span>
+  <span class="status-text" id="status-text">引擎就绪</span>
+  <span id="api-config-actions" hidden>
+    <button type="button" id="api-config-settings" class="btn sm btn-ghost small">API 设置</button>
+    <button type="button" id="api-config-resume" class="btn sm btn-ghost small">继续任务</button>
+  </span>
+</div>
+
+<!-- ============ 着陆页 ============ -->
+<nav id="part-breadcrumb" hidden aria-label="分割任务导航"><button id="parts-back" type="button" class="btn sm">‹ 返回任务文件夹</button><span id="part-location"></span></nav>
+<section id="view-landing" class="active page wide" data-ui="page">
+  <div class="home">
+    <aside class="home-hero" aria-labelledby="hero-h" data-ui="home-hero">
+      <p class="eyebrow" data-ui="hero-eyebrow">AI 摄影选片工作台</p>
+      <h1 id="hero-h" data-ui="hero-title">把好照片，<br>留给<em data-ui="hero-accent">值得的瞬间</em>。</h1>
+      <p class="lede" data-ui="hero-lede">从一整个文件夹，到值得留下的照片。<br>让 AI 帮你分组、评估，由你做最后的决定。</p>
+      <ol class="steps" data-ui="hero-steps">
+        <li><span class="n" data-ui="step-number">01</span><span><b data-ui="step-title">整理相似照片</b><span class="d" data-ui="step-desc">把连拍与相近画面放在一起</span></span></li>
+        <li><span class="n" data-ui="step-number">02</span><span><b data-ui="step-title">看懂每张的取舍</b><span class="d" data-ui="step-desc">结合画面质量与评分依据</span></span></li>
+        <li><span class="n" data-ui="step-number">03</span><span><b data-ui="step-title">留下你的选择</b><span class="d" data-ui="step-desc">复核、比较，再确认结果</span></span></li>
+      </ol>
+    </aside>
+    <div class="home-right" data-ui="home-right">
+      <section class="panel" aria-labelledby="new-h" data-ui="panel">
+        <form id="start-form" autocomplete="off">
+          <input type="hidden" id="pref-theme" value="system">
+          <input type="hidden" id="pref-gray" value="dark">
+          <input type="hidden" id="pref-archive-directory" value="">
+          <h2 id="new-h">新建选片任务</h2>
+          <div class="drop" id="dropzone" data-ui="drop-zone" data-tip="把照片文件夹拖到这里即可填入路径；选中后只显示目录快照，不会评分或写入原片">
+            <div class="row"><label class="sr" for="folder-input">照片文件夹路径</label>
+              <input class="input" type="text" id="folder-input" name="folder" placeholder="拖入文件夹，或粘贴路径后按 Enter" data-ui-change="home-path" data-tip="输入或粘贴目录路径，按 Enter 开始选片" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="home-path-error">
+              <button class="btn" type="button" id="browse-btn" data-ui-act="browse" data-tip="打开系统窗口选择要处理的照片文件夹。取消可返回首页。">选择文件夹…</button>
+            </div>
+            <div id="recent-folders" class="chips"></div>
+            <p id="home-path-error" class="errtext" role="alert" hidden></p>
+          </div>
+          <div id="home-snapshot" class="snap" aria-label="目录快照" hidden>
+            <div><b id="home-photo-count"></b><span>张照片</span></div>
+            <div><b id="home-format-count" style="font-size:14px;line-height:1.9"></b><span>格式</span></div>
+            <div><b id="home-subfolder-count"></b><span id="home-subfolder-label"></span></div>
+          </div>
+          <div class="sect"><label class="check muted" data-tip="决定是否递归扫描；自动跳过拾光自己的归档结果和隐藏目录。改动后分割预览会重新计算"><input type="checkbox" id="opt-recursive" data-ui-change="home-recursive" checked>包含子文件夹</label></div>
+          <div class="sect">
+            <div class="label"><span>选片模式</span><span class="small muted">切换模式不会启动任务</span></div>
+            <div class="modes" role="group" aria-label="选片模式">
+              <button type="button" class="mode" aria-pressed="true" data-ui="mode-card" data-ui-act="home-mode" data-ui-arg="基础" data-engine="fast" data-tip="基础：本地分析与人工选片，可调推荐权重"><span class="t" data-ui="mode-title">基础</span><span class="d" data-ui="mode-desc">本地分析和组内推荐，快速筛掉技术问题。</span><span class="e" data-ui="mode-estimate">耗时待估算 · 不调用 API</span></button>
+              <button type="button" class="mode" aria-pressed="false" data-ui="mode-card" data-ui-act="home-mode" data-ui-arg="专家" data-engine="expert" data-tip="专家：本地分析与人工选片，带专属分析设置（初筛、人脸感知）"><span class="t" data-ui="mode-title">专家</span><span class="d" data-ui="mode-desc">本地分析加智能初筛和人脸感知，细查画质与相似照片。</span><span class="e" data-ui="mode-estimate">耗时待估算 · 不调用 API</span></button>
+              <button type="button" class="mode" aria-pressed="false" data-ui="mode-card" data-ui-act="home-mode" data-ui-arg="深度" data-engine="tycoon" data-tip="深度：先本地分组与推荐，再把推荐照片和独照交给 API 评级，可能计费"><span class="t" data-ui="mode-title">深度</span><span class="d" data-ui="mode-desc">本地分组推荐后，把首选、次选和独照送 API 评级。</span><span class="e" data-ui="mode-estimate">耗时与 Token 待估算</span></button>
+            </div>
+            <div id="home-no-api" class="banner warn" style="margin:0" hidden><span>深度模式需要至少一个已启用的 API 供应商。</span><div class="row"><button type="button" class="btn sm" id="home-api-settings" data-tip="前往 API 供应商设置，添加或启用供应商">API 设置</button></div></div>
+          </div>
+          <div class="sect">
+            <div class="label"><span>任务分割</span><div class="seg" role="group" aria-label="任务分割" data-ui="seg">
+              <button type="button" aria-pressed="true" data-ui-act="home-split" data-ui-arg="100" data-tip="导入时设置分割方案；创建任务后不能用这里重切已有部分">每部分 100 张</button>
+              <button type="button" aria-pressed="false" data-ui-act="home-split" data-ui-arg="150" data-tip="导入时设置分割方案；创建任务后不能用这里重切已有部分">150 张</button>
+              <button type="button" aria-pressed="false" data-ui-act="home-split" data-ui-arg="none" data-tip="导入时设置分割方案；创建任务后不能用这里重切已有部分">不分割</button>
+            </div></div>
+            <div id="home-parts-preview" hidden></div>
+          </div>
+          <details class="disc sect" id="home-advanced"><summary id="home-advanced-title" data-tip="展开当前模式可用的设置；选项会自动记忆，主要用于新任务">基础模式高级设置</summary><div id="home-mode-options"></div></details>
+          <div class="sect" style="border:0;padding-top:4px"><div class="row"><span class="note">开始后可以随时离开页面，进度会保存。</span><span class="spacer"></span><button type="button" class="btn primary lg" id="start-btn" data-ui-act="start" data-tip="校验目录与配置后开始分析；发现可恢复的历史任务时会先问你">开始选片</button></div></div>
+          <p id="start-error" class="errtext" role="alert" aria-live="polite"></p>
+          <dl class="workspace-start-summary" hidden><div><dt>照片</dt><dd id="workspace-photo-summary">待选择</dd></div><div><dt>任务分割</dt><dd id="workspace-part-summary">100 张／部分</dd></div><div><dt>选片模式</dt><dd id="workspace-mode-summary">基础模式</dd></div></dl>
+
+        <!-- 路径选好后浮出的"文件夹快照"：纯文件系统数据，0 推理 -->
+        <div id="folder-snapshot" class="folder-snapshot hidden">
+          <div class="snap-row">
+            <div class="snap-stat">
+              <div class="snap-num" id="snap-count">0</div>
+              <div class="snap-cap" id="snap-cap">张照片</div>
+            </div>
+            <div class="snap-divider"></div>
+            <div class="snap-stat">
+              <div class="snap-line" id="snap-period">—</div>
+              <div class="snap-line snap-line-sub" id="snap-active">—</div>
+            </div>
+            <div class="snap-divider"></div>
+            <div class="snap-stat">
+              <div class="snap-line" id="snap-size">—</div>
+              <div class="snap-line snap-line-sub" id="snap-resume">—</div>
+            </div>
+          </div>
+          <div class="snap-types" id="snap-types"></div>
+          <div class="snap-samples" id="snap-samples"></div>
+          <div id="task-parts" hidden>
+            <div class="parts-heading"><strong id="parts-summary">任务文件夹</strong><div><span id="parts-complete" role="status" hidden></span><button type="button" id="parts-merge" class="btn sm" hidden>合并任务</button><button type="button" id="parts-check" class="btn sm" hidden></button><button type="button" id="parts-adjust" class="btn sm">调整分割</button><button type="button" id="parts-pause" class="btn sm" hidden>暂停全部</button><button type="button" id="parts-prev" class="btn sm" aria-label="上一部分">‹</button><button type="button" id="parts-next" class="btn sm" aria-label="下一部分">›</button></div></div>
+            <p id="parts-problems" role="status" hidden></p>
+            <div id="parts-carousel" tabindex="0" role="group" aria-label="可横向滚动的任务文件夹"><div id="parts-track"></div></div>
+            <p id="parts-hint" role="status">点击部分进入。分割只建立任务，不移动照片。</p>
+          </div>
+          <p id="snap-preview-status" class="snap-line snap-line-sub" role="status" aria-live="polite"></p>
+        </div>
+
+        <dialog class="workspace-settings" id="workspace-settings" aria-labelledby="workspace-settings-title">
+          <header><h2 id="workspace-settings-title">任务设置</h2><div class="row"><button type="button" id="workspace-provider-settings" class="btn sm">API 供应商</button><button type="button" class="btn btn-ghost" id="workspace-settings-close">关闭</button></div></header>
+          <div class="workspace-settings-body">
+          <div class="workspace-settings-folder"><div><strong>照片文件夹</strong><p id="workspace-settings-folder">尚未选择</p></div><button type="button" id="workspace-settings-browse" class="btn btn-ghost">选择文件夹…</button></div>
+
+        <div class="landing-step-heading landing-mode-heading"><span class="landing-step-num">02</span><span class="field-label" id="landing-mode-label">选择处理方式</span></div>
+        <div class="engine-switch" role="radiogroup" aria-labelledby="landing-mode-label">
+          <label class="engine-opt is-active" data-engine="fast">
+            <input type="radio" name="engine" value="fast" checked>
+            <span class="engine-title">基础模式</span>
+            <span class="engine-desc">本地相似分组与画面检测，默认使用轻量推荐</span>
+          </label>
+          <label class="engine-opt" data-engine="expert">
+            <input type="radio" name="engine" value="expert">
+            <span class="engine-title">专家模式</span>
+            <span class="engine-desc">本地视觉模型，结合美学评分与人脸感知</span>
+          </label>
+          <label class="engine-opt engine-opt-tycoon" data-engine="tycoon">
+            <input type="radio" name="engine" value="tycoon">
+            <span class="engine-title">深度选片模式</span>
+            <span class="engine-desc">本地分组与推荐，API 提供美学评级和理由</span>
+          </label>
+        </div>
+
+        <select id="task-part-size" hidden><option value="100">100 张／部分</option><option value="150">150 张／部分</option><option value="0">不分割</option></select>
+        <div id="tycoon-model-picker" class="tycoon-model-picker" hidden>
+          <div class="landing-step-heading"><span class="landing-step-num">03</span><span class="field-label">模型设置</span></div>
+          <div id="legacy-model-config" hidden>
+          <!-- API Key 状态条 -->
+          <div class="tycoon-key-status" id="tycoon-key-status">
+            <span class="tycoon-key-badge" id="tycoon-key-badge">检查中...</span>
+            <button type="button" id="tycoon-key-btn" class="btn sm btn-ghost btn-small">设置 API 密钥</button>
+          </div>
+          <!-- 录入 Key 的展开区（默认折叠） -->
+          <div class="tycoon-key-edit" id="tycoon-key-edit" hidden>
+            <label class="field-label" for="llm-provider-select">API 服务商</label>
+            <div class="tycoon-row">
+              <select id="llm-provider-select">
+                <option value="auto" selected>根据网址自动识别</option>
+                <option value="ark">火山方舟（Ark）</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="zhipu">智谱 GLM</option>
+                <option value="custom">自定义（OpenAI 兼容）</option>
+              </select>
+            </div>
+            <div id="llm-base-url-row">
+              <label class="field-label" for="llm-base-url">接口网址</label>
+              <div class="tycoon-row"><input type="url" id="llm-base-url" placeholder="填写服务商提供的 API 地址" autocomplete="off" spellcheck="false"></div>
+              <p class="tycoon-hint">填写 OpenAI 兼容接口地址，也可粘贴完整的 /chat/completions 或 /models 地址。</p>
+            </div>
+            <div class="tycoon-row">
+              <input type="password" id="tycoon-key-input" aria-label="API 密钥" placeholder="粘贴服务商 API 密钥（仅保存在本机）" autocomplete="off" spellcheck="false">
+              <button type="button" id="tycoon-key-save" class="btn btn-primary btn-small">识别并保存</button>
+              <button type="button" id="tycoon-key-cancel" class="btn sm btn-ghost btn-small">取消</button>
+              <button type="button" id="tycoon-key-clear" class="btn sm danger btn-ghost btn-small btn-danger" hidden>清除</button>
+            </div>
+            <p class="tycoon-hint" id="llm-discovery-status" role="status" aria-live="polite">填写接口网址和 API 密钥后自动获取模型，保存后生效。</p>
+            <div id="llm-discovery-preview" hidden>
+              <label class="field-label" for="llm-discovery-search">接口返回的全部模型</label>
+              <div class="tycoon-row"><input id="llm-discovery-search" type="search" placeholder="搜索模型名称" aria-label="搜索发现的模型"></div>
+              <div class="tycoon-row"><select id="llm-discovered-model" aria-label="选择默认照片模型"></select></div>
+            </div>
+            <div id="llm-manual-model-row" hidden>
+              <label class="field-label" for="llm-manual-model">模型 ID（接口未提供目录）</label>
+              <div class="tycoon-row"><input type="text" id="llm-manual-model" placeholder="填写服务商提供的准确模型 ID" autocomplete="off" spellcheck="false"></div>
+            </div>
+            <button type="button" id="llm-probe-model" class="btn sm btn-ghost btn-small" hidden>测试图片支持（可能计费）</button>
+            <p class="tycoon-hint" id="llm-provider-help">
+              <a id="llm-provider-console" hidden target="_blank" rel="noopener">前往已配置的服务商</a>
+              <span id="llm-provider-key-note">密钥按服务商分别保存。已有密钥时可留空。</span>
+            </p>
+          </div>
+          <label class="field-label" for="llm-model-select">选择视觉模型</label>
+          <div class="tycoon-row">
+            <select id="llm-model-select" name="llm_model">
+              <option value="">加载中...</option>
+            </select>
+            <button type="button" id="llm-model-refresh" class="btn sm btn-ghost btn-small" title="重新拉取模型列表" aria-label="刷新模型列表">↻</button>
+          </div>
+          <p class="tycoon-hint" id="tycoon-hint">评级图片会发送至启用的供应商，费用和数据使用遵循其规则。API 密钥保存在本机。</p>
+          </div>
+        </div>
+
+        <details class="advanced" id="advanced-settings">
+          <summary>高级设置</summary>
+          <div class="advanced-body">
+            <p class="settings-note">设置自动保存；通常用于新任务，继续断点沿用原任务参数。</p>
+            <section class="settings-group" aria-labelledby="settings-files-title">
+              <h3 id="settings-files-title">照片与文件</h3>
+              <div class="setting-row">
+              <div class="opt-label">文件类型 · 可多选</div>
+              <div class="type-grid">
+                <div><label class="check"><input type="checkbox" id="ft-jpg" value="jpg" checked aria-describedby="help-jpg"><span>JPG</span></label><p class="setting-help" id="help-jpg">扫描 .jpg / .jpeg / .jpe / .jfif 照片；PNG、TIFF、AVIF、JPEG XL 等其他照片格式始终扫描。</p></div>
+                <div><label class="check"><input type="checkbox" id="ft-hif" value="hif" checked aria-describedby="help-hif"><span>HIF / HEIC</span></label><p class="setting-help" id="help-hif">扫描 .hif / .heic / .heif 照片。</p></div>
+                <div><label class="check"><input type="checkbox" id="ft-raw" value="raw" checked aria-describedby="help-raw"><span>RAW</span></label><p class="setting-help" id="help-raw">扫描 .raf / .cr3 / .nef / .arw / .dng 等原始格式。</p></div>
+              </div>
+              <p class="setting-help">至少选一种；PNG / WebP / TIFF 等其他支持的格式始终参与。</p>
+              </div>
+              <div class="setting-row">
+              <label class="check check-sub" id="opt-prefer-preview-row">
+                <input type="checkbox" id="opt-prefer-preview" checked aria-describedby="help-preview">
+                <span>同名 RAW＋JPG/HIF 优先分析 JPG/HIF</span>
+              </label>
+              <p class="setting-help" id="help-preview">按所选检查方式配对后只分析一次；配对文件同步打星、复制或移动。需要勾选 RAW。</p>
+              </div>
+              <div class="setting-row">
+              <label class="setting-label" for="file-check-mode">检查方式</label>
+              <select id="file-check-mode" aria-describedby="help-file-check-mode" title="文件名检查不能确认照片内容完整性，不能确认同名照片画面相同，无法识别大小与修改时间均未变的内容替换。内容检查读取完整文件计算哈希；两档均保留写星及传输操作校验。">
+                <option value="filename" selected>文件名检查（快速）</option>
+                <option value="content">内容检查（更严格，较慢）</option>
+              </select>
+              <p class="setting-help" id="help-file-check-mode">用于新任务。文件名检查核对目录、名称、大小和修改时间，不读取整张原片；保留重名保护和操作记录。要更改已有任务的后续文件操作，请进入该任务的评分页。</p>
+              </div>
+            </section>
+
+            <section class="settings-group" id="local-selection-settings" aria-labelledby="settings-grouping-title">
+              <h3 id="settings-grouping-title">分组与推荐</h3>
+              <div class="setting-row" id="tycoon-params">
+              <div class="opt-label">本地相似照片分组严格度</div>
+              <label class="radio"><input type="radio" name="group-strictness" value="loose" aria-describedby="help-strictness"><span><strong>宽松</strong> · 更容易成组，减少重复</span></label>
+              <label class="radio"><input type="radio" name="group-strictness" value="standard" checked aria-describedby="help-strictness"><span><strong>标准</strong> · 平衡重复与差异</span></label>
+              <label class="radio"><input type="radio" name="group-strictness" value="strict" aria-describedby="help-strictness"><span><strong>严格</strong> · 画面非常接近才成组，保留更多独照</span></label>
+              <p class="setting-help" id="help-strictness">影响本地成组范围，不改变 API 评级标准；切换模式时分别记忆。</p>
+              </div>
+              <div class="setting-row"><div class="opt-label">推荐方式</div><p class="setting-help" id="selection-method-hint"></p></div>
+              <div id="local-weight-settings" data-settings-modes="fast">
+              <div class="setting-row">
+              <label class="setting-label" for="selection-preset">本地选片预设</label><select id="selection-preset" aria-describedby="help-preset">
+                <option value="light">轻量（清晰与曝光）</option><option value="balanced">均衡</option>
+                <option value="sharp">清晰优先</option><option value="aesthetic">美学优先</option>
+                <option value="portrait">人像优先</option><option value="custom">自定义</option>
+              </select>
+              <p class="setting-help" id="help-preset">仅用于基础模式的组内推荐；美学或人脸权重大于0时需加载本地模型，会增加耗时和内存。</p>
+              </div>
+              <div id="selection-weights">
+                <div class="setting-row"><label for="weight-sharpness">清晰度 <output id="ratio-sharpness"></output></label><input id="weight-sharpness" type="range" min="0" max="100" value="75" aria-describedby="help-sharpness"><p class="setting-help" id="help-sharpness">提高后更重视可测得的清晰表现；低纹理或数据不足不等于失焦。</p></div>
+                <div class="setting-row"><label for="weight-aesthetic">美学 <output id="ratio-aesthetic"></output></label><input id="weight-aesthetic" type="range" min="0" max="100" value="0" aria-describedby="help-aesthetic"><p class="setting-help" id="help-aesthetic">提高后更重视本地美学模型的结果；不改变深度模式的 API 评级。</p></div>
+                <div class="setting-row"><label for="weight-face">人脸状态 <output id="ratio-face"></output></label><input id="weight-face" type="range" min="0" max="100" value="0" aria-describedby="help-face-weight"><p class="setting-help" id="help-face-weight">提高后更重视检测到的人脸与睁眼状态；无人脸时不计入有效权重。</p></div>
+                <div class="setting-row"><label for="weight-exposure">曝光影调 <output id="ratio-exposure"></output></label><input id="weight-exposure" type="range" min="0" max="100" value="25" aria-describedby="help-exposure"><p class="setting-help" id="help-exposure">提高后更重视亮暗溢出等本地测量；不预判后期修复效果。</p></div>
+              </div>
+              <p class="setting-help" id="selection-weight-hint"></p>
+              </div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="settings-results-title">
+              <h3 id="settings-results-title">星级与结果处理</h3>
+              <div class="setting-row">
+              <div class="opt-label">处理方式 · 三种模式共用</div>
+              <label class="radio"><input type="radio" name="mode" value="rate" checked aria-describedby="help-action"><span><strong>打星</strong> · 文件保留原位，写入星级元数据</span></label>
+              <label class="radio"><input type="radio" name="mode" value="copy" aria-describedby="help-action"><span><strong>复制</strong> · 保留原片，生成归档副本</span></label>
+              <label class="radio"><input type="radio" name="mode" value="move" aria-describedby="help-action"><span><strong>移动</strong> · 将原片移入归档目录</span></label>
+              <div id="archive-destination" class="archive-destination" hidden>
+                <div class="archive-destination-heading"><strong>归档位置（选择父目录）</strong><button type="button" id="archive-root-change" class="btn sm btn-ghost btn-small">选择目录…</button></div>
+                <p id="archive-root-path" class="archive-root-path" role="status">待选择归档目标根目录</p>
+                <p id="archive-directory-preview" class="setting-help" aria-live="polite"></p>
+                <p class="setting-help">选后统一校验并显示分类路径；源目录内使用本任务独立结果子目录。照片仍按确认流程处理。</p>
+              </div>
+              <p class="setting-help" id="help-action"></p>
+              </div>
+              <div class="setting-row" id="star-mapping-row" data-settings-modes="tycoon">
+              <label class="setting-label" for="star-mapping">评级对应星级</label><select id="star-mapping" aria-describedby="help-mapping"><option value="main_alt">主次分星 · 默认</option><optgroup label="沿用现行评级"><option value="123">低／中／高 → 1／2／3 星</option><option value="345">低／中／高 → 3／4／5 星</option></optgroup></select>
+              <p class="setting-help" id="help-mapping">主次分星：独照或首选 1／3／5 星，同档次选 1／2／4 星。已有任务继续使用创建时的规则。</p>
+              </div>
+              <div class="setting-row" data-settings-modes="tycoon">
+              <label class="setting-label" for="original-rating-policy">已有星级处理</label><select id="original-rating-policy" aria-describedby="help-rating-policy"><option value="preserve_manual">保留原有星级</option><option value="use_ai">覆盖为本次结果</option><option value="original_5">已有星级统一为 5 星</option></select>
+              <p class="setting-help" id="help-rating-policy">统一为 5 星只适用于确认原有 1–5 星的照片：作为独照，不调用 API。所有决定都在执行文件操作时才生效。</p>
+              </div>
+              <div class="setting-row" data-settings-modes="tycoon">
+              <label class="check"><input id="rated-as-singles" type="checkbox" aria-describedby="help-rated-singles"><span>已有星级的照片作为独照</span></label>
+              <p class="setting-help" id="help-rated-singles">已有星级的照片不参与组内选优；选「统一为 5 星」时自动作为独照且不进 API。</p>
+              </div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="settings-performance-title">
+              <h3 id="settings-performance-title">性能与资源</h3>
+              <div class="setting-row">
+              <label class="setting-label" for="performance-profile">电脑性能 · 三种模式共用</label>
+              <select id="performance-profile" name="performance_profile" aria-describedby="help-performance"><option value="auto" selected>自动判断</option><option value="low">低性能 · 节省内存</option><option value="balanced">中性能 · 平衡速度与稳定性</option><option value="high">高性能 · 提高并发</option></select>
+              <p class="setting-help" id="help-performance">调整任务并发与界面缓存，不改变评分标准。高性能会占用更多内存，实际速度受设备与 API 限制。</p>
+              </div>
+              <div class="setting-row">
+              <div class="opt-label">本地模型运行设备</div>
+              <label class="radio"><input type="radio" name="runtime" value="auto" checked data-mode-setting aria-describedby="help-runtime"><span><strong>自动</strong> · 优先使用可用的 GPU</span></label>
+              <label class="radio"><input type="radio" name="runtime" value="cpu" data-mode-setting aria-describedby="help-runtime"><span><strong>CPU</strong> · 兼容优先，速度可能较慢</span></label>
+              <label class="radio"><input type="radio" name="runtime" value="gpu" data-mode-setting aria-describedby="help-runtime"><span><strong>GPU</strong> · 使用 CUDA 或 Apple Silicon；不可用时提示错误</span></label>
+              <p class="setting-help" id="help-runtime">仅影响已启用的本地模型操作，不改变云端 API 速度；基础模式的默认轻量算法不使用 GPU。</p>
+              </div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="settings-storage-title">
+              <h3 id="settings-storage-title">数据与存储</h3>
+              <div class="setting-row">
+                <div class="opt-label">当前数据目录</div>
+                <p class="setting-help" id="data-directory-path" style="overflow-wrap:anywhere">正在读取…</p>
+                <div><button type="button" class="btn sm btn-ghost small" id="data-directory-choose" aria-describedby="data-directory-help">重新定位数据目录</button> <button type="button" class="btn sm btn-ghost small" id="data-directory-reveal" aria-describedby="data-directory-help">在访达显示</button></div>
+                <p class="setting-help" id="data-directory-help" role="status">移动项目后，在这里重新关联历史任务、配置和缓存。切换前核查并备份设置，不修改原照片；分析任务会先保存断点并暂停。</p>
+              </div>
+            </section>
+            <section class="settings-group" aria-labelledby="settings-mode-title">
+              <h3 id="settings-mode-title">本模式选项</h3>
+              <div class="setting-row" data-settings-modes="fast expert">
+              <label class="check"><input type="checkbox" id="opt-prescreen" checked data-mode-setting aria-describedby="help-prescreen"><span>智能初筛</span></label>
+              <p class="setting-help" id="help-prescreen">自动筛出明显的清晰度、倾斜或曝光问题，交由初筛页面确认；关闭后不进行初筛淘汰。</p>
+              </div>
+              <div class="setting-row" data-settings-modes="expert">
+              <label class="check"><input type="checkbox" id="opt-face-aware" checked data-mode-setting aria-describedby="help-face-aware"><span>人脸感知</span></label>
+              <p class="setting-help" id="help-face-aware">专家模式初筛使用主体锐度与闭眼检测；仅在开启智能初筛时生效，关闭不会禁用分组所需的人脸特征。</p>
+              </div>
+              <div class="setting-row" id="prescreen-strength-row" data-settings-modes="fast expert">
+              <div class="opt-label">初筛力度</div>
+              <label class="radio"><input type="radio" name="prescreen-strength" value="standard" data-mode-setting aria-describedby="help-prescreen-strength"><span><strong>标准</strong> · 保留量较多</span></label>
+              <label class="radio"><input type="radio" name="prescreen-strength" value="advanced" checked data-mode-setting aria-describedby="help-prescreen-strength"><span><strong>进阶</strong> · 更严格地筛查疑似问题</span></label>
+              <p class="setting-help" id="help-prescreen-strength">只影响本地初筛阈值，不调整最终 API 评级；关闭初筛后此项不生效。</p>
+              </div>
+              <div class="setting-row" data-settings-modes="tycoon">
+              <label class="setting-label" for="ordinal-experiment">API 评级方法</label><select id="ordinal-experiment" aria-describedby="help-experiment"><option value="baseline">标准三档评级</option><option value="bilingual_reason">英文评级 + 中文说明</option></select>
+              <p class="setting-help" id="help-experiment"></p>
+              </div>
+              <div class="setting-row" id="reference-settings" data-settings-modes="tycoon" hidden>
+              <label class="setting-label" for="ordinal-references">参考样片</label><textarea id="ordinal-references" data-mode-setting aria-describedby="help-references" placeholder='[{"path":"/照片/参考.jpg","prediction":1}]'></textarea>
+              <p class="setting-help" id="help-references">填写1–6张本机照片的 JSON 列表：path 为有效路径，prediction 为0低、1中、2高。参考图会一同上传，增加用量。</p>
+              </div>
+              <div class="setting-row" data-settings-modes="tycoon">
+              <div class="opt-label">API 评价范围</div><p class="setting-help">独照直接评级；每组或超长连拍的每段有两张可评时，首选和次选分别评级，其余保留原位，可人工重选。</p>
+              <input type="radio" name="score-scope" value="selected_only" checked hidden aria-label="本地推荐照片与独照" aria-describedby="help-score-scope">
+              <p class="setting-help" id="help-score-scope">独照不经过组内淘汰，深度模式不进行本地初筛淘汰。</p>
+              </div>
+              <div class="setting-row" data-settings-modes="tycoon">
+                <label class="setting-label" for="burst-segment-limit">长连拍每段上限</label>
+                <select id="burst-segment-limit" data-mode-setting aria-describedby="help-burst-segment-limit"><option value="3">3 张</option><option value="5">5 张</option><option value="12" selected>12 张（默认）</option></select>
+                <p class="setting-help" id="help-burst-segment-limit">只拆超过上限的连拍组。上限越小，保留的候选通常越多，API 请求也可能增加。不改变 100／150 张的任务分割；继续任务沿用原设置。</p>
+              </div>
+              <div class="setting-row" data-settings-modes="tycoon"><div class="opt-label">上传方式</div><p class="setting-help" id="help-upload"></p></div>
+              <div class="setting-row" id="image-size-settings" data-settings-modes="tycoon">
+              <div class="opt-label">API 图片尺寸</div>
+              <label class="radio"><input type="radio" name="score-image-side" value="512" checked data-mode-setting aria-describedby="help-image-side"><span><strong>512px（默认）</strong> · 保留更多细节</span></label>
+              <label class="radio"><input type="radio" name="score-image-side" value="384" data-mode-setting aria-describedby="help-image-side"><span><strong>384px</strong> · 减少传输体积</span></label>
+              <label class="radio"><input type="radio" name="score-image-side" value="256" data-mode-setting aria-describedby="help-image-side"><span><strong>256px</strong> · 更小图片，适合测试整体评级</span></label>
+              <p class="setting-help" id="help-image-side">仅控制发给API的评分图片：单张最长边，或拼图每格照片区的尺寸。等比例缩小，不影响本地分组、清晰度检测、缓存和界面预览；自动记住选择，继续旧任务沿用该任务尺寸。更小的图可能损失细节，Token 是否减少取决于服务商计费。</p>
+              </div>
+              <div id="dimension-settings" data-settings-modes="tycoon" hidden>
+              <div class="setting-row">
+              <div class="opt-label">智能评分标准 · 出片门槛</div>
+              <label class="radio"><input type="radio" name="score-profile" value="standard" checked data-mode-setting aria-describedby="help-profile"><span><strong>标准</strong> · 65分</span></label>
+              <label class="radio"><input type="radio" name="score-profile" value="advanced" data-mode-setting aria-describedby="help-profile"><span><strong>进阶</strong> · 78分</span></label>
+              <p class="setting-help" id="help-profile">仅用于逐维评分的出片门槛提示；低于门槛仍可人工接受和写星，不改变维度计算公式。</p>
+              </div>
+              <div class="setting-row">
+              <div class="opt-label">逐维评分上传方式</div>
+              <label class="radio"><input type="radio" name="score-granularity" value="single" data-mode-setting aria-describedby="help-granularity"><span><strong>单张</strong> · 逐张发送</span></label>
+              <label class="radio"><input type="radio" name="score-granularity" value="grid_2x2" checked data-mode-setting aria-describedby="help-granularity"><span><strong>2×2</strong> · 每批最多4张</span></label>
+              <label class="radio"><input type="radio" name="score-granularity" value="grid_3x3" data-mode-setting aria-describedby="help-granularity"><span><strong>3×3</strong> · 每批最多9张</span></label>
+              <p class="setting-help" id="help-granularity">同题材图片组合发送，每张独立评分；合批可减少请求，但可能降低细节可辨程度。</p>
+              </div>
+              <div class="setting-row"><label class="check"><input type="checkbox" id="opt-raw-relax" checked data-mode-setting aria-describedby="help-raw-relax"><span>有限后期宽容</span></label><p class="setting-help" id="help-raw-relax">逐维评分对有证据的轻微曝光、白平衡、小幅裁切和拉直少扣分；不预判 RAW 可恢复性。</p></div>
+              <div class="setting-row">
+              <label class="setting-label" for="genre-hint">逐维评分题材偏好</label>
+              <select id="genre-hint" class="genre-select" data-mode-setting aria-describedby="help-genre">
+                <option value="auto" selected>自动识别（按每张照片判断）</option>
+                <option value="人像">人像</option>
+                <option value="风光">风光</option>
+                <option value="旅拍">旅拍 / 旅行</option>
+                <option value="纪实">纪实 / 人文</option>
+                <option value="街拍">街拍</option>
+                <option value="婚礼">婚礼 / 亲子</option>
+                <option value="美食">美食</option>
+                <option value="建筑">建筑 / 空间</option>
+                <option value="夜景">夜景</option>
+                <option value="野生动物">野生动物 / 生态</option>
+              </select>
+              <p class="setting-help" id="help-genre">仅影响逐维评分的题材解释与权重；自动时由 API 分类，手选后仍按画面证据判断。</p>
+              </div>
+              </div>
+            </section>
+            <div class="settings-footer"><button class="btn btn-ghost" id="selection-reset" type="button" aria-describedby="help-reset">恢复本模式默认</button><p class="setting-help" id="help-reset">只重置当前模式的分组、推荐和专属参数；保留共用设置、API 供应商和历史任务。</p></div>
+            <!-- 保留旧控件供历史参数与启动代码读取；当前分组算法不使用这些阈值。 -->
+            <div hidden>
+              <input type="range" id="thr-near" min="4" max="16" value="10"><span id="thr-near-val">10</span>
+              <input type="range" id="thr-far" min="3" max="12" value="6"><span id="thr-far-val">6</span>
+              <input type="range" id="thr-near-secs" min="1" max="30" value="5"><span id="thr-near-secs-val">5</span>
+              <select id="selection-review"><option value="format_only">仅格式重试</option><option value="anomalies">异常内容独立复核</option></select>
+              </div>
+          </div>
+        </details>
+          </div>
+          <footer><span>调整即时保存</span><button type="button" id="workspace-settings-done" class="btn btn-primary">完成</button></footer>
+        </dialog>
+
+      </form>
+      </section>
+      <div class="stack">
+        <section id="landing-resume" class="panel" aria-labelledby="resume-h" data-ui="panel" hidden>
+          <h2 id="resume-h" data-ui="panel-title">继续上次任务</h2>
+          <div class="resume"><div class="thumb" id="home-resume-cover"></div><div>
+            <div style="font-weight:600" id="home-resume-name"></div><div class="small muted" id="landing-resume-summary" aria-live="polite"></div>
+            <div class="bar brand" data-ui="progress-bar" style="margin:8px 0 4px"><i id="home-resume-progress" data-ui="progress-fill"></i></div><div class="small muted num" id="home-resume-count"></div>
+          </div></div>
+          <div class="row" style="margin-top:12px"><button class="btn quiet" type="button" id="landing-all-tasks" data-tip="打开任务列表；关闭列表不会取消任务">全部任务</button><span class="spacer"></span><button class="btn primary" type="button" id="landing-resume-btn" data-tip="回到这个任务当前所在的阶段，不会从零开始">继续任务</button></div>
+        </section>
+        <section class="panel" aria-labelledby="recent-h" data-ui="panel"><h2 id="recent-h">最近任务</h2><div class="tlist" id="home-recent-tasks"></div>
+          <div class="links"><button type="button" class="btn sm quiet" id="home-clear-cache" data-ui-act="cache-open" data-tip="先盘点可清理项目和估算大小，再确认删除">清理缓存…</button><button type="button" class="btn sm quiet" id="home-tour" data-ui-act="tour-open" data-tip="查看入门或任意章节的教程">使用教程</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-ready" class="old-view" aria-labelledby="ready-title">
+  <main class="workspace-page">
+    <header class="workspace-page-heading"><div><h1 id="ready-title">准备选片</h1><p id="ready-mode">待开始</p></div><button type="button" id="ready-back" class="btn btn-ghost">返回任务</button></header>
+    <section class="workspace-card ready-card"><h2>准备选片</h2><p id="ready-count"></p><p id="ready-folder" class="workspace-path"></p><button type="button" class="btn btn-primary" id="ready-start">开始选片</button><p class="form-error" id="ready-error" role="alert"></p></section>
+  </main>
+</section>
+
+<!-- ============ 处理进度页（照片墙版） ============ -->
+<section id="view-processing" class="page wide" hidden>
+    <nav class="crumbs" aria-label="位置" data-ui="breadcrumbs"><a href="#tasks" id="workspace-processing-tasks" data-tip="回到任务列表；离开画面不会中止后台">任务</a><span>/</span><span id="proc-folder"></span></nav>
+    <div class="head">
+      <div><h1 id="proc-title" data-ui="page-title"></h1><p class="sub num" id="proc-sub"></p></div>
+      <div class="row">
+        <button type="button" class="btn danger" id="btn-cancel-job" data-ui-act="proc-stop" data-tip="申请停止当前分析并保存断点；不是删除任务或回滚文件">终止分析</button>
+        <button type="button" class="btn primary" id="workspace-processed-toggle" data-ui-act="nav" data-ui-arg="review" data-tip="已评级的照片可以先开始看，评级会在后台继续">查看已评级照片</button>
+      </div>
+    </div>
+    <div class="banner danger" id="proc-api-banner" role="alert" hidden>
+      <span><b id="proc-api-error"></b><span id="proc-api-count"></span></span>
+      <div class="row">
+        <button type="button" class="btn sm" id="proc-api-settings" data-ui-act="api-settings" data-tip="前往 API 供应商设置，保存可用接口后再恢复">API 设置</button>
+        <button type="button" class="btn sm primary" id="proc-api-resume" data-ui-act="api-resume" data-tip="打开恢复选项：换模型、重试或使用新配置">恢复…</button>
+      </div>
+    </div>
+    <section class="panel">
+      <div class="stages" id="stages"></div>
+      <p class="note" style="margin-top:10px">进度会自动保存，可以随时返回任务列表。</p>
+    </section>
+    <div class="proc">
+      <section class="panel">
+        <div class="row" style="margin-bottom:10px">
+          <h2 style="margin:0">照片</h2>
+          <span class="glegend" data-ui="group-legend"><i style="background:#5cc2b4"></i><i style="background:#b39bf0"></i><i style="background:#ef8a73"></i>同色边框为同一组，悬停一张可高亮整组</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn sm" id="proc-group-color" data-ui-act="proc-gc" aria-pressed="true" data-tip="打开或关闭按组着色；关闭后仍显示组号">关闭组别着色</button>
+        </div>
+        <div class="wallwrap">
+          <div class="wall proc-wall" id="proc-wall" data-ui="photo-wall" tabindex="0" aria-label="全部照片，向下滚动浏览"><div id="proc-wall-canvas"></div></div>
+          <template id="proc-follow-template"><button id="proc-follow" type="button" class="btn primary follow" data-ui-act="proc-follow" data-tip="恢复跟随当前处理位置；不会重启任务">回到当前</button></template>
+        </div>
+      </section>
+      <section class="panel term expanded" id="proc-terminal" data-ui="log-panel">
+        <button type="button" class="term-h" id="proc-terminal-header" data-ui-act="term-toggle" data-tip="展开或收起处理明细；只改变页面视图" aria-expanded="true" aria-controls="proc-terminal-track"><span class="chev"></span>处理明细<span class="spacer"></span><span class="small muted num" id="proc-detail-summary">0 条</span></button>
+        <div class="log" id="proc-terminal-track"></div>
+        <button id="proc-new-results" type="button" class="btn sm newres hidden" data-ui-act="log-latest" data-tip="滚到最新记录">回到最新</button>
+      </section>
+    </div>
+    <div id="skip-notice" class="skip-notice hidden">
+      <div class="skip-head"><span class="skip-num" id="skip-num">0</span><span class="skip-label">张无法读取，已跳过</span></div>
+      <ul id="skip-list" class="skip-list"></ul>
+    </div>
+    <p id="proc-error" class="form-error center" role="alert"></p>
+    <div hidden>
+      <span id="proc-title-eyebrow"></span><span id="proc-file-check-mode"></span><span id="proc-score-status"></span>
+      <span id="proc-counter-scanned"></span><span id="proc-counter-total"></span><span id="proc-counter-rejected"></span>
+      <span id="first-run-hint"></span><span id="proc-phase-status"></span><span id="proc-local-status"></span>
+      <span id="progress-fill"></span><span id="progress-count"></span><span id="progress-pct"></span>
+      <span id="progress-label"></span><span id="proc-elapsed"></span><span id="proc-eta"></span><span id="proc-autosave"></span>
+    </div>
+</section>
+
+<!-- ============ 智能初筛复核页 ============ -->
+<section id="view-prescreen" class="old-view">
+  <div class="page wide">
+    <nav class="crumbs"><a href="#tasks">任务</a><span>/</span><span id="prescreen-task-name"></span></nav>
+    <div class="head">
+      <div><h1>复核建议放手的照片</h1><p class="sub" id="prescreen-sub"></p></div>
+      <div class="row">
+        <button type="button" class="btn quiet" id="btn-prescreen-skip" data-ui-act="pre-skip" data-tip="直接按当前状态提交初筛结果，进入后续选片">跳过复核</button>
+        <button type="button" class="btn" id="btn-prescreen-all" data-ui-act="pre-all" data-tip="逐张保留全部建议放手的照片；完成后留在本页，再点「进入选片」">全部保留，我自己看</button>
+        <button type="button" class="btn primary" id="btn-prescreen-continue" data-ui-act="pre-continue" data-tip="提交已保留的清单，其余接受放手建议；之后仍可在完成页召回">进入选片</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="prescreen-chips" role="tablist" aria-label="按原因筛选"></div>
+      <span class="spacer"></span><span class="small muted" id="ps-entering" aria-live="polite"></span>
+    </div>
+    <div class="grid" id="prescreen-auto-grid"></div>
+  </div>
+</section>
+
+<!-- ============ 深度选片模式智能分组/评分复核页 ============ -->
+<section id="view-ai-review" hidden>
+  <div class="page wide" id="live-review" hidden>
+    <nav class="crumbs" aria-label="位置"><a href="#tasks" id="live-review-tasks">任务</a><span>/</span><span id="live-review-name"></span></nav>
+    <div class="head"><div><h1>已评级照片</h1><p class="sub" id="live-review-summary"></p></div><div class="row"><button class="btn" type="button" id="live-review-back">返回处理进度</button></div></div>
+    <div class="grid" id="live-review-grid"></div>
+  </div>
+  <div id="review-main" class="page wide" data-ui="page">
+    <nav class="crumbs" aria-label="位置"><a href="#tasks" id="btn-ai-back-tasks" data-tip="返回任务列表；可从当前任务再次进入选片">任务</a><span>/</span><a href="#tasks" id="ai-review-task-name"></a><span id="ai-review-part-separator">/</span><span id="ai-review-part-name"></span></nav>
+    <div class="rv-head">
+      <div><h1 id="ai-review-title" data-ui="page-title"></h1><div class="prog" id="review-progress"></div></div>
+      <div class="row">
+        <button id="btn-ai-rating-undo" class="btn quiet" data-ui-act="op-undo" type="button" hidden>撤销</button>
+        <details class="menu"><summary class="btn" data-ui="batch-menu" data-tip="补评、擂台等批量操作">批量操作</summary><div class="pop down">
+          <button id="btn-ai-rerate" data-ui-act="rerate" type="button" data-tip="对评级失败的照片补发评分请求，可能计费；不重跑已保存结果">一键补评 <span class="muted small">0 张</span></button>
+          <button id="btn-ai-rerate-cancel" data-ui-act="rerate-cancel" type="button" class="hidden" data-tip="停止后续补评，已完成记录保留">取消补评</button>
+          <button id="btn-ai-arena-all" data-ui-act="arena-all" type="button" data-tip="把当前任务所有可重选的相似组放进擂台队列；不随筛选变化，确认后才入队">全部进入擂台…</button>
+          <div class="sep"></div><button id="review-score-menu" data-ui-act="score-detail" type="button" data-tip="查看选中照片的评分明细">评分明细</button>
+        </div></details>
+        <button id="btn-ai-arena" type="button" class="btn" data-ui-act="arena-selected" hidden>所选进入擂台</button>
+        <button id="review-arena-continue" type="button" class="btn ai-continue-arena" data-ui-act="arena-continue" data-tip="继续已进入但未决完的组" hidden>继续擂台</button>
+        <button id="btn-ai-apply" class="btn" type="button" data-ui-act="op-open" aria-expanded="false" aria-controls="ai-operation-menu" disabled>写入／归档…</button>
+        <button id="btn-ai-accept" class="btn primary" type="button" data-ui-act="accept">接受 AI 建议</button>
+      </div>
+    </div>
+    <section id="ai-archive-location" class="task-archive-location" aria-label="本任务归档位置" hidden>
+      <div class="archive-destination-heading"><strong>归档到</strong><button id="ai-archive-path-copy" type="button" class="btn sm btn-ghost btn-small">复制路径</button></div>
+      <p id="ai-archive-destination" class="task-archive-path"></p>
+      <p id="ai-archive-rules" class="setting-help"></p>
+    </section>
+
+    <div class="sr">
+      <div class="stat"><div class="stat-num" id="ai-groups">0</div><div class="stat-cap">照片组数</div></div>
+      <div class="stat"><div class="stat-num" id="ai-total">0</div><div class="stat-cap">照片总数</div></div>
+      <div class="stat"><div class="stat-num" id="ai-keep">0</div><div class="stat-cap">已评级</div></div>
+      <div class="stat"><div class="stat-num" id="ai-drop">0</div><div class="stat-cap">待写星</div></div>
+      <div class="stat"><div class="stat-num" id="ai-xiu">0</div><div class="stat-cap">已写星</div></div>
+    </div>
+
+    <div class="sr" aria-live="polite">
+      <p id="ai-photo-progress"></p>
+      <p id="ai-group-progress"></p>
+    </div>
+    <div id="ai-accept-operation" class="banner warn" hidden role="status" aria-live="polite">
+      <span><b>评级保存状态未确认。</b><span id="ai-accept-operation-text"></span></span>
+      <div class="row"><button id="btn-ai-accept-check" data-ui-act="accept-check" class="btn sm" type="button">核对评级保存状态</button>
+      <button id="btn-ai-accept-release" data-ui-act="accept-release" class="btn sm primary" type="button" hidden>已核对保存决定，解除等待</button></div>
+    </div>
+    <div id="review-rerate-banner" class="banner info" role="status" hidden><span id="ai-rerate-status" aria-live="polite"></span><div class="row"><button id="review-rerate-stop" data-ui-act="rerate-cancel" class="btn sm" type="button">取消补评</button></div></div>
+    <div class="toolbar" id="ai-result-filters">
+      <div class="seg" data-ui="seg" role="tablist" aria-label="筛选">
+        <button type="button" role="tab" data-filter="all" data-ui-act="rv-filter" data-ui-arg="all" aria-selected="true">全部<span class="count num" data-ui="count"></span></button>
+        <button type="button" role="tab" data-filter="boutique" data-ui-act="rv-filter" data-ui-arg="boutique" aria-selected="false">精品候选<span class="count num" data-ui="count"></span></button>
+        <button type="button" role="tab" data-filter="best" data-ui-act="rv-filter" data-ui-arg="best" aria-selected="false" data-tip="只看已评价范围内的 5 星；不是重新打分，也不代表同档之间有细排名">本批最佳<span class="count num" data-ui="count"></span></button>
+        <button type="button" role="tab" data-filter="disputed" data-ui-act="rv-filter" data-ui-arg="disputed" aria-selected="false">需人工查看<span class="count num" data-ui="count"></span></button>
+      </div>
+      <span class="spacer"></span>
+      <label class="size" data-tip="调整缩略图大小">缩略图<input id="review-thumbnail-size" type="range" min="150" max="360" step="10" value="210" data-ui-change="rv-thumb" aria-label="缩略图大小"></label>
+      <button id="review-fold-summary" class="iconbtn" type="button" data-ui-act="rv-strip" aria-label="全部照片" aria-pressed="false" aria-controls="review-photo-strip" data-tip="展开或收起「全部照片」缩略条，按原顺序快速定位"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12M16 6v12"/></svg></button>
+      <button id="btn-ai-detail-toggle" class="iconbtn" type="button" data-ui-act="rv-detail" aria-label="收起详情" aria-pressed="true" aria-controls="detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button>
+    </div>
+    <div id="review-photo-strip" class="strip" aria-label="全部照片，按原顺序" hidden></div>
+    <p id="ai-photo-selection" class="sr" aria-live="polite"></p>
+    <p id="ai-action-summary" class="sr" aria-live="polite"></p>
+    <div class="aireview-actions" id="ai-review-actions" hidden>
+      <div id="ai-rating-source" class="ai-rating-source" hidden>
+        <span id="ai-rating-source-text" role="status"></span>
+        <button id="btn-ai-rating-source-check" type="button" class="btn btn-ghost btn-small" hidden>重查原片</button>
+        <button id="btn-ai-source-locate" type="button" class="btn btn-ghost btn-small" hidden>重新定位原片</button>
+        <div id="ai-source-choice" class="ai-source-choice" hidden>
+          <span id="ai-source-candidate" class="ai-source-path"></span>
+          <span id="ai-source-match" role="status"></span>
+          <button id="btn-ai-source-use" type="button" class="btn btn-primary btn-small" hidden>使用此位置</button>
+          <button id="btn-ai-source-cancel" type="button" class="btn btn-ghost btn-small">取消</button>
+        </div>
+      </div>
+      <div hidden><select id="operation-file-check-mode"><option value="mixed">沿用各部分</option><option value="filename">文件名检查</option><option value="content">内容检查</option></select><span id="operation-file-check-status"></span></div>
+      <div id="ai-archive-operation" class="archive-operation-status" role="status" aria-live="polite" data-empty="1" hidden>
+        <span id="ai-archive-operation-title">尚未执行</span>
+        <span id="ai-archive-operation-text"></span>
+        <details id="ai-archive-legacy-details"><summary>查看详情</summary><div class="ai-operation-details-body">
+          <button id="btn-ai-archive-check" class="btn btn-ghost" type="button" hidden>查看当前进度</button>
+          <pre id="ai-archive-operation-error"></pre>
+          <pre id="ai-rating-source-details" class="ai-rating-write-details"></pre>
+          <pre id="ai-rating-write-result" class="ai-rating-write-details"></pre>
+          <p id="ai-apply-hint" class="ai-action-summary" role="status" aria-live="polite"></p>
+          <p class="prescreen-hint" id="ai-accept-hint">接受建议只保存决定，保留人工决定和原星级保护；执行文件操作后才处理文件。</p>
+          <div class="ai-rating-policy-row hidden" hidden><label for="ai-rating-policy">人工星级</label>
+        <select id="ai-rating-policy" aria-label="人工星级处理">
+          <option value="preserve_manual">保留人工星级</option>
+          <option value="use_ai">采用AI星级</option>
+        </select>
+          </div>
+        </div></details>
+      </div>
+    </div>
+    <div class="rv" id="review-layout">
+      <div id="rv-grid"><div id="ai-review-groups"></div></div>
+      <aside id="detail" class="panel detail ai-photo-detail" data-ui="detail-panel" aria-label="照片详情"><div id="ai-photo-inspector"></div></aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 复核确认后的写入等待遮罩（打星/搬运落盘可能耗时，避免点击无反馈） ============ -->
+<div id="ai-busy" class="ai-busy hidden">
+  <div class="ai-busy-card">
+    <div class="grp-intro-spinner" aria-hidden="true"></div>
+    <p class="ai-busy-title" id="ai-busy-text" role="status" aria-live="polite">正在写入星级…</p>
+    <div id="ai-archive-detail" hidden aria-live="polite">
+      <progress id="ai-archive-progress" aria-label="照片归档进度" hidden></progress>
+      <p id="ai-archive-stage" class="ai-busy-sub"></p>
+      <button id="btn-ai-archive-cancel" class="btn btn-ghost" type="button" hidden title="停止安排后续照片；正在处理的照片会安全收尾并保存记录。">停止后续</button>
+    </div>
+    <p class="ai-busy-sub ai-continue-hint">收起进度后，后台继续处理。</p>
+    <button id="btn-ai-accept-stop" class="btn btn-ghost" type="button" title="只关闭等待界面，后台仍会保存评级。" hidden>收起进度</button>
+    <button id="btn-ai-archive-stop" class="btn btn-ghost" type="button" title="只关闭进度界面，后台仍会归档。" hidden>收起进度</button>
+  </div>
+</div>
+
+<!-- ============ 整理分组过渡（body 顶层，避免被任意 view 的 transform 限制） ============ -->
+<div id="grouping-overlay" class="grouping-overlay hidden">
+  <button type="button" id="grp-parts-back" class="btn sm" hidden>‹ 返回任务文件夹</button>
+  <div class="grp-header">
+    <div class="grp-intro-spinner" aria-hidden="true"></div>
+    <p class="grp-title" id="grp-title">正在整理分组…</p>
+    <p class="grp-sub" id="grp-sub">分析照片相似度，按主体智能合并</p>
+  </div>
+  <div class="grp-slots" id="grp-slots"></div>
+  <div class="grp-strip-wrap">
+    <div class="grp-strip" id="grp-strip"></div>
+  </div>
+</div>
+
+<!-- ============ 预览分组页 ============ -->
+<section id="view-preview" class="old-view">
+  <div class="page wide">
+    <nav class="crumbs"><a href="#tasks">任务</a><span>/</span><span id="preview-task-name"></span></nav>
+    <div class="head">
+      <div><h1>分组预览</h1><p class="sub" id="preview-sub"></p></div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-preview-back" data-ui-act="nav" data-ui-arg="home" data-tip="回首页；不会删除任务">回到首页</button>
+        <button type="button" class="btn primary" id="btn-preview-continue" data-ui-act="arena-start" data-tip="进入已有分组的人工选择（擂台），不是新建扫描">开始选片</button>
+      </div>
+    </div>
+    <details class="disc panel" id="preview-controls" style="margin-bottom:16px;padding:12px 16px">
+      <summary data-tip="说明如何调整成组条件；不改当前任务">如何调整分组？</summary>
+      <p class="note" style="margin-top:6px">要让成组更严或更宽，打开「设置 › 相似照片 › 分组严格度」，然后用新设置开始一个新任务。当前任务的分组不会改变。</p>
+      <div class="row" style="margin-top:8px"><a class="btn sm" href="#prefs" id="preview-open-settings">打开设置</a></div>
+    </details>
+    <div id="preview-grid"></div>
+  </div>
+</section>
+
+<!-- ============ 选片页 ============ -->
+<section id="view-arena" class="old-view"></section>
+<section id="view-stats" class="old-view"></section>
+<section id="view-prefs" class="old-view"></section>
+<section id="view-providers" class="old-view">
+  <div class="stack" id="provider-manager" aria-label="API 供应商" tabindex="-1">
+    <section class="panel" id="provider-cards">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">API 供应商</h2><span class="spacer"></span>
+        <button type="button" id="provider-help" class="btn sm quiet" data-ui-act="prov-help" data-ui-arg="tutorial" data-tip="只看说明">配置教程</button>
+        <button type="button" id="provider-privacy" class="btn sm quiet" data-ui-act="prov-help" data-ui-arg="privacy" data-tip="只看说明">并发、状态与隐私</button>
+        <button type="button" id="provider-add" class="btn sm primary" data-ui-act="prov-edit" data-tip="打开表单；不会自动加入正在运行的任务">添加供应商</button>
+      </div>
+      <p class="note">深度模式会把照片预览发送到这里填写的地址。多个已启用的供应商可以一起承接请求。</p>
+      <p id="provider-summary" class="note" role="status">正在读取供应商…</p>
+    </section>
+  </div>
+</section>
+<section id="view-storage" class="old-view"></section>
+<section id="view-about" class="old-view"></section>
+
+<!-- ============ 完成页 ============ -->
+<section id="view-archive-error" class="old-view">
+  <div class="center-page">
+    <div class="panel">
+      <h1 id="archive-error-title" style="font-family:var(--serif);font-size:24px;margin-bottom:6px">归档没有全部完成</h1>
+      <p id="archive-error-message" class="muted" style="margin-bottom:14px" role="alert"></p>
+      <dl class="kv">
+        <dt>任务</dt><dd id="archive-error-folder"></dd>
+        <dt>操作</dt><dd id="archive-error-operation"></dd>
+        <dt>已完成</dt><dd id="archive-error-complete"></dd>
+        <dt>未完成</dt><dd id="archive-error-incomplete"></dd>
+      </dl>
+      <p id="archive-error-guidance" class="note" style="margin-top:12px"></p>
+      <div class="row" style="margin-top:16px">
+        <button id="archive-error-tasks" type="button" class="btn quiet" data-ui-act="nav" data-ui-arg="tasks" data-tip="返回任务列表，不处理文件">全部任务</button>
+        <span class="spacer"></span>
+        <button id="archive-error-recheck" type="button" class="btn" data-ui-act="arch-recheck" data-tip="只确认已保存的结果，不重新提交">重新检查结果</button>
+        <button id="archive-error-retry" type="button" class="btn primary" data-ui-act="arch-retry" data-tip="继续已决定但未完成的部分" hidden>重试归档</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="view-done" class="old-view">
+  <div class="page wide" data-ui="page">
+    <nav class="crumbs"><a href="#home" class="btn-go-home" data-tip="回首页">回主页</a><span>/</span><a href="#tasks">任务</a><span>/</span><span id="done-task-name"></span></nav>
+    <div class="head">
+      <div><h1 id="done-title"></h1><p class="sub" id="done-sub"></p></div>
+      <div class="row">
+        <button class="btn" id="btn-open-folder" data-ui-act="open-folder" data-tip="在访达中打开结果目录；磁盘不可用时需要先检查">打开文件夹</button>
+        <button class="btn" id="btn-watermark" data-ui-act="wm-open" data-tip="用胜出照片生成带相机参数的 JPEG 水印副本；原片不会被覆盖">相机水印…</button>
+        <button class="btn danger" id="btn-redo-folder" data-ui-act="redo-folder" data-tip="按旧设置重新分析；会先告诉你要还原或清理的范围">重新分析…</button>
+      </div>
+    </div>
+    <div class="banner warn" id="unfinished-notice" data-ui="banner" data-tone="warn" hidden>
+      <span><b id="unfinished-num"></b><span id="unfinished-first"></span></span>
+      <div class="row"><button class="btn sm primary" id="btn-go-unfinished" data-ui-act="arena-start" data-tip="返回擂台处理未决的组">回去处理</button></div>
+    </div>
+    <section style="margin-bottom:20px">
+      <h2 style="font-size:15px;margin-bottom:10px">胜出照片</h2>
+      <div class="album" id="done-album"></div>
+    </section>
+    <div class="cols2">
+      <section class="panel">
+        <h2>初筛放手的照片 <span class="muted small">可召回</span></h2>
+        <p class="note" style="margin-bottom:10px">召回后这张照片会回到本任务结果中。</p>
+        <div class="grid" id="auto-reject-grid" style="--thumb:150px"></div>
+      </section>
+      <section class="panel">
+        <h2>无法读取的照片 <span class="muted small" id="skipped-count">0 张</span></h2>
+        <details class="disc" id="skipped-details" data-ui-toggle="done-unread">
+          <summary data-tip="只查看原因，不会自动补评或修复文件">查看原因</summary>
+          <dl class="kv" style="margin-top:8px" id="skipped-list"></dl>
+        </details>
+      </section>
+    </div>
+    <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn" id="btn-restart" data-ui-act="nav" data-ui-arg="home" data-tip="回首页处理另一批；不是删除任务或取消分析">处理下一批</button></div>
+  </div>
+  <dialog class="wide" id="wm-modal" aria-labelledby="wm-title">
+    <div class="dlg" data-ui="dialog">
+      <div class="dlg-h"><h2 id="wm-title" data-ui="dialog-title">相机水印</h2><button class="iconbtn" id="wm-close" data-ui-act="dlg-close" aria-label="关闭" data-tip="关闭弹窗，不提交"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="dlg-b">
+        <div class="wm-tpls" id="wm-template-grid" role="group" aria-label="样式"></div>
+        <div class="row">
+          <button class="iconbtn" id="wm-prev" data-ui-act="wm-step" data-ui-arg="-1" aria-label="上一张"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div style="flex:1;max-width:520px;margin:0 auto">
+            <div class="wm-prev" id="wm-preview-frame">
+              <div style="aspect-ratio:3/2;overflow:hidden"><img id="wm-preview-img" class="art" style="object-fit:contain" alt="" hidden></div>
+              <div class="wmline"><span id="wm-camera"></span><span class="num" id="wm-params"></span></div>
+            </div>
+          </div>
+          <button class="iconbtn" id="wm-next" data-ui-act="wm-step" data-ui-arg="1" aria-label="下一张"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <p class="note" id="wm-preview-title" style="text-align:center" role="status"></p>
+        <div id="wm-progress" hidden>
+          <div class="bar brand" id="wm-progress-bar" role="progressbar" aria-label="水印导出进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+          <p class="note num" id="wm-progress-text" role="status"></p>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <span class="note left">原片和已有导出不会被覆盖</span>
+        <button class="btn danger" id="wm-stop" data-ui-act="wm-stop" data-tip="停止后续照片，已导出的保留" hidden>停止导出</button>
+        <button class="btn" id="wm-open-out" data-ui-act="open-folder" data-tip="打开导出目录" hidden>打开导出文件夹</button>
+        <button class="btn" id="wm-cancel" data-ui-act="dlg-close" data-tip="只关闭窗口；重新打开可查看进度">关闭</button>
+        <button class="btn primary" id="wm-start" data-ui-act="wm-start">开始导出</button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+  <!-- 全局大图查看：处理页与复核页共用，保持在各视图之外 -->
+  <div id="lightbox" class="lb lightbox hidden" role="dialog" aria-modal="true" aria-label="查看大图">
+  <template id="lightbox-content">
+    <div class="lb-top">
+      <span class="fn" id="lb-name"></span>
+      <span class="num" id="lb-count" aria-live="polite"></span>
+      <span class="spacer"></span>
+      <button type="button" class="btn sm" id="lb-original" data-ui-act="lb-orig" data-tip="加载原图；失败时回退到高分辨率预览">原图</button>
+      <button type="button" class="btn sm" id="lb-close" data-ui-act="lb-close" aria-label="关闭" data-tip="关闭（Esc），回到原位置">关闭 <kbd>Esc</kbd></button>
+    </div>
+    <div class="lb-main">
+      <button type="button" class="btn navb" id="lb-prev" data-ui-act="lb-step" data-ui-arg="-1" aria-label="上一张" data-tip="上一张（←）；Home 跳到第一张"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="img" data-ui="photo-img"><img id="lb-img" alt=""></div>
+      <button type="button" class="btn navb" id="lb-next" data-ui-act="lb-step" data-ui-arg="1" aria-label="下一张" data-tip="下一张（→）；End 跳到最后一张"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="lb-cap">← → 切换 · Home / End 跳到首尾 · Esc 关闭 · 大图打开时方向键不会提交擂台裁决</p>
+  </template>
+  </div>
+<!-- ============ 任务面板（多任务）。R-17：V4 不设右下角浮动任务提示，进度由顶栏 .runchip 与「任务」页表达 ============ -->
+<section id="view-tasks" aria-labelledby="workspace-tasks-title">
+  <div id="task-panel" class="page wide hidden" data-ui="page">
+    <div class="head"><div><h1 id="workspace-tasks-title" data-ui="page-title">全部任务</h1><p class="sub" data-ui="page-subtitle">按日期和照片文件夹查找。关闭或离开这里都不会取消任务。</p></div>
+      <div class="row"><span id="task-cancel-all-slot" style="display:contents"></span><button type="button" id="task-clear-old" class="btn" data-ui-act="clear-all" data-tip="清空任务列表记录；原照片、已处理结果和磁盘断点都保留" disabled>清空全部任务</button><button type="button" id="task-panel-close" class="btn primary" data-ui-act="nav" data-ui-arg="home" data-tip="回首页选择文件夹">新建任务</button></div></div>
+    <div class="tasks">
+      <nav class="panel tnav" aria-label="任务目录"><label class="sr" for="tq">搜索任务</label><input class="input" id="tq" data-ui="search-input" placeholder="搜索名称或文件夹" data-ui-change="task-q" data-tip="只筛选列表，不改任务"><div id="workspace-task-directory" style="display:contents"></div></nav>
+      <section class="panel" id="task-list"></section>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div id="layer">
+  <div id="ai-operation-scrim" class="scrim" data-ui-act="drawer-close" hidden></div>
+  <aside id="ai-operation-menu" class="drawer" data-ui="drawer" role="dialog" aria-modal="true" aria-labelledby="op-h" hidden>
+    <div class="dlg-h"><h2 id="op-h" data-ui="drawer-title">写入／归档</h2><button type="button" class="iconbtn" data-ui-act="drawer-close" aria-label="关闭" data-tip="关闭，不执行"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlg-b">
+      <div id="op-active" style="display:contents">
+        <div class="banner info" style="margin:0" role="status"><span id="op-progress-label"></span></div>
+        <div class="bar brand" id="op-progress-bar" hidden><i></i></div>
+        <div class="row" id="op-progress-actions">
+          <button type="button" class="btn" data-ui-act="drawer-close" data-tip="只收起界面，后台可能仍在运行；不要当成取消后重提">收起进度</button>
+          <button type="button" class="btn danger" id="op-stop" data-ui-act="op-stop" data-tip="停止安排后续照片；正在处理的照片安全收尾并记录，已完成文件不自动还原">停止后续</button>
+          <button type="button" class="btn quiet" id="op-check" data-ui-act="op-check" data-tip="按原操作查询当前进度，不重新提交">查看当前进度</button>
+        </div>
+      </div>
+      <div id="op-config" style="display:contents">
+        <div id="op-pending" class="banner warn" style="margin:0"><span>还有 <b id="op-pending-count"></b> 张评级未接受，这些照片不会写入。</span><div class="row"><button type="button" class="btn sm" data-ui-act="accept" data-tip="先保存评级决定">接受 AI 建议</button></div></div>
+        <div id="op-offline" class="banner danger" style="margin:0"><span><b>原片目录无法访问。</b><span id="op-offline-path"></span></span><div class="row">
+          <button type="button" class="btn sm" id="op-source-check" data-ui-act="src-check" data-tip="原盘恢复到原挂载位置后点这里；只更新可用性，不操作文件">重查原片</button>
+          <button type="button" class="btn sm" id="op-source-locate" data-ui-act="src-locate" data-tip="照片确实换了位置时，选择它们现在所在的文件夹">重新定位原片…</button>
+        </div><p id="op-source-status" class="note" role="status" aria-live="polite" hidden></p></div>
+        <div class="field"><span class="label">操作</span><div class="seg" role="group" id="ai-operation-mode">
+          <button type="button" data-ui-act="op-mode" data-ui-arg="打星" data-value="rate" aria-pressed="true" data-tip="把星级写进原片（RAW 通过 XMP 侧车）；不移动文件">打星</button>
+          <button type="button" data-ui-act="op-mode" data-ui-arg="复制" data-value="copy" aria-pressed="false" data-tip="复制到目标目录并按星级分文件夹；原片保留">复制</button>
+          <button type="button" data-ui-act="op-mode" data-ui-arg="移动" data-value="move" aria-pressed="false" data-tip="移动到目标目录；会改变原片位置，撤销会搬回原位">移动</button>
+        </div><p class="note" id="op-mode-note"></p></div>
+        <div id="ai-operation-destination" class="field"><span class="label">目标目录</span><div class="pathrow">
+          <code id="ai-operation-root"></code>
+          <button type="button" class="btn sm" id="btn-ai-operation-folder" data-ui-act="op-folder" data-tip="选择目标父目录；只读路径不能直接改">选择目录…</button>
+          <button type="button" class="btn sm quiet" id="ai-archive-copy" data-ui-act="op-copypath" data-tip="只把路径写入剪贴板，不复制照片">复制路径</button>
+        </div><p class="note" id="op-output"></p></div>
+        <div class="field"><span class="label">检查方式</span><div class="seg" role="group" id="op-check-mode">
+          <button type="button" data-ui-act="op-check-mode" data-ui-arg="文件名检查" data-value="filename" aria-pressed="true" data-tip="按路径、文件名、大小、修改时间判断，速度快">文件名检查</button>
+          <button type="button" data-ui-act="op-check-mode" data-ui-arg="内容检查" data-value="content" aria-pressed="false" data-tip="读取文件计算哈希，更慢但更严格">内容检查</button>
+          <button type="button" data-ui-act="op-check-mode" data-ui-arg="沿用各部分" data-value="mixed" aria-pressed="false" data-tip="仅合并任务可用：沿用各部分已保存的方式" disabled>沿用各部分</button>
+        </div></div>
+        <div class="field" id="op-last"><span class="label">上次操作记录</span><div class="seg" role="group" id="ai-operation-strategy">
+          <button type="button" data-ui-act="op-strategy" data-ui-arg="继续原操作" data-value="continue" aria-pressed="true" data-tip="接原操作记录继续；都不会把已完成的文件再次移动或复制">继续原操作</button>
+          <button type="button" data-ui-act="op-strategy" data-ui-arg="从头检查" data-value="restart" aria-pressed="false" data-tip="重新核对文件与操作历史；都不会把已完成的文件再次移动或复制">从头检查</button>
+        </div></div>
+        <div class="opsum"><div data-ui="op-summary"><b id="op-ready-count" data-ui="op-summary-value">0</b><span>本次可处理</span></div><div data-ui="op-summary"><b id="op-kept-count" data-ui="op-summary-value">0</b><span>保留原星级</span></div><div data-ui="op-summary"><b id="op-blocked-count" data-ui="op-summary-value">0</b><span>受阻</span></div></div>
+        <details class="disc" id="ai-archive-operation-details"><summary data-tip="原片目录、受阻原因和分项">查看详情</summary><dl class="kv" style="margin-top:6px">
+          <dt>原片目录</dt><dd id="op-source-path"></dd><dt>已写入</dt><dd id="op-written-count"></dd><dt>未接受</dt><dd id="op-unaccepted-count"></dd><dt>评级失败</dt><dd id="op-failed-count"></dd><dt>受阻原因</dt><dd id="op-blocked-reason"></dd>
+        </dl></details>
+      </div>
+    </div>
+    <div class="dlg-f" id="op-footer"><span class="note left">执行前请核对任务、操作和路径</span><button type="button" class="btn" data-ui-act="drawer-close">取消</button><button type="button" class="btn primary" id="btn-ai-operation-run" data-ui-act="op-run" data-tip="只处理已接受且原片可访问的照片；已有保护不覆盖">开始打星 0 张</button></div>
+  </aside>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<button type="button" id="onboarding-help" hidden aria-haspopup="dialog" aria-label="帮助 · 使用教程"><span aria-hidden="true">?</span><span class="onboarding-help-label">使用教程</span></button>
+<dialog id="onboarding-menu" class="onboarding-menu" aria-labelledby="onboarding-menu-title">
+  <div class="onboarding-menu-header">
+    <h2 id="onboarding-menu-title" class="brand"><span class="brand-mark" aria-hidden="true"></span>拾光 · LumeSift 使用教程</h2>
+    <button type="button" id="onboarding-menu-close" class="btn btn-ghost" data-ui-act="tour-menu">关闭</button>
+  </div>
+  <div class="onboarding-menu-body">
+    <p>可重看入门，也可按任务查看详细步骤。教程不会调用图片 API、提交选片或改动照片。</p>
+    <button type="button" id="onboarding-current-chapter" class="btn btn-primary" autofocus>查看当前章节</button>
+    <div id="onboarding-chapters" class="onboarding-chapters" role="group" aria-label="全部教程章节"></div>
+    <p id="onboarding-save-status" role="status" aria-live="polite"></p>
+    <p><a href="/static/vendor/driverjs-1.14.0/LICENSE" target="_blank" rel="noopener">教程组件 · MIT 许可</a></p>
+  </div>
+</dialog>
+<script src="/static/vendor/driverjs-1.14.0/driver.js.iife.js"></script>
+<script src="/static/onboarding.js?v=2400"></script>
+<script src="/static/preferences.js?v=20261101-settings"></script>
+<script src="/static/advanced-settings.js?v=20261101-settings"></script>
+<script src="/static/processing-view.js?v=20261125-2322"></script>
+<script src="/static/task-switch.js?v=20261124-2320"></script>
+<script src="/static/review-images.js?v=20261110-2307"></script>
+<script src="/static/accept-operation.js?v=20261110-2307"></script>
+<script src="/static/archive-operation.js?v=20261124-2319"></script>
+<script src="/static/operation-check.js?v=20261124-2319"></script>
+<script src="/static/operation-menu.js?v=20261126-rating"></script>
+<script src="/static/rating-write-source.js"></script>
+<script src="/static/arena-page.js?v=2400"></script>
+<script src="/static/app.js?v=2400-arena"></script>
+<script src="/static/settings-pages.js?v=2400"></script>
+<script src="/static/data-directory.js?v=20261104-relocate"></script>
+<script src="/static/task-parts.js?v=2400"></script>
+<script src="/static/providers.js?v=20261116-2317"></script>
+<script src="/static/statistics-tree.js?v=20261103-tree"></script>
+<script src="/static/statistics.js?v=20261125-2322"></script>
+</body>
+</html>

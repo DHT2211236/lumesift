@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>拾光 · 连接异常</title>
+  <link rel="stylesheet" href="lumesift-ui.css">
+  <script src="offline.js" defer></script>
+</head>
+<body>
+  <header class="topbar" data-ui="topbar">
+    <span class="brand"><span class="mark" aria-hidden="true" data-ui="brand-mark"></span><span class="word" data-ui="brand-word">拾光</span></span>
+    <nav class="nav" aria-label="主导航">
+      <a role="link" aria-disabled="true" data-ui="nav-item">首页</a>
+      <a role="link" aria-disabled="true" data-ui="nav-item">任务</a>
+      <a role="link" aria-disabled="true" data-ui="nav-item">统计</a>
+      <a role="link" aria-disabled="true" data-ui="nav-item">设置</a>
+    </nav>
+  </header>
+  <main id="stage" tabindex="-1">
+    <div class="center-page">
+      <div class="panel">
+        <h1 style="font-family:var(--serif);font-size:24px;margin-bottom:6px">连不上拾光的本地服务</h1>
+        <p class="muted">界面已打开，但处理照片的本地服务没有响应。你的任务和照片不受影响。</p>
+        <p class="note" style="margin-top:10px">如果刚移动过拾光的数据目录，用「重新定位数据目录」指向新位置。这和更换照片来源不是一回事。</p>
+        <div class="row" style="margin-top:16px">
+          <button class="btn" data-ui-act="datadir" data-tip="进入原生目录选择，重新指向应用数据目录">重新定位数据目录…</button>
+          <span class="spacer"></span>
+          <button class="btn primary" data-ui-act="reconnect" data-tip="重试已配置的本地服务；不会归档照片">重新连接</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="toasts" aria-live="polite"></div>
+</body>
+</html>

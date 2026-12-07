@@ -1,0 +1,1147 @@
+{
+ "about": "第 9 轮撤回的 41 行「已验收」逐条复验配方：页面、所属弹窗（标题完全一致）、控件（标记+文案，弹窗内限定）、判据。由 action_map_verify.py 执行。",
+ "recipes": [
+  {
+   "id": "T02",
+   "page": "tasks",
+   "control": {
+    "marker": "clear-all",
+    "label": "清空全部任务"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "清空全部任务记录？"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/delete_jobs"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "index.html:826；app.js:8171 confirmDialog"
+  },
+  {
+   "id": "T04",
+   "page": "tasks",
+   "control": {
+    "marker": "task-q",
+    "label": "搜索名称或文件夹",
+    "kind": "input",
+    "value": "海边"
+   },
+   "expect": [
+    {
+     "type": "value",
+     "value": "海边"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "index.html:828；app.js:8518 workspaceTaskQuery",
+   "note": "只判输入生效；列表筛选结果另看截图"
+  },
+  {
+   "id": "T05",
+   "page": "tasks",
+   "control": {
+    "marker": "task-sel",
+    "label": "海边漫步"
+   },
+   "expect": [
+    {
+     "type": "attr",
+     "name": "aria-current",
+     "value": "true"
+    },
+    {
+     "type": "no_new_dialog"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "app.js:8097 renderTaskList"
+  },
+  {
+   "id": "T11",
+   "page": "tasks",
+   "control": {
+    "marker": "task-cancel",
+    "label": "取消"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title_re": "取消第[一二三四五六七八九十]+部分的分析？"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/cancel_job"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "app.js:8016/8603 confirmDialog"
+  },
+  {
+   "id": "T12",
+   "page": "tasks",
+   "control": {
+    "marker": "part-open",
+    "arg": "1",
+    "label": "查看进度"
+   },
+   "expect": [
+    {
+     "type": "view",
+     "view": "processing"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "app.js:8017 enterTask"
+  },
+  {
+   "id": "T13",
+   "page": "tasks",
+   "control": {
+    "marker": "part-open",
+    "arg": "2",
+    "label": "开始"
+   },
+   "expect": [
+    {
+     "type": "toast",
+     "text": "第三部分还在排队，前一部分完成后自动开始。"
+    },
+    {
+     "type": "view",
+     "view": "tasks"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "app.js:8627"
+  },
+  {
+   "id": "T24",
+   "page": "tasks",
+   "control": {
+    "marker": "dlg-close",
+    "label": "关闭"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "清空全部任务记录？"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/delete_jobs"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"clear-all\"]"
+    },
+    {
+     "expect_dialog": "清空全部任务记录？"
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:392 右上关闭；8171",
+   "owner": "清空全部任务记录？"
+  },
+  {
+   "id": "T25",
+   "page": "tasks",
+   "control": {
+    "marker": "dlg-close",
+    "label": "取消"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "清空全部任务记录？"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/delete_jobs"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"clear-all\"]"
+    },
+    {
+     "expect_dialog": "清空全部任务记录？"
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:411；8171",
+   "owner": "清空全部任务记录？"
+  },
+  {
+   "id": "T26",
+   "page": "tasks",
+   "control": {
+    "marker": "confirm-ok",
+    "label": "清空列表"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "清空全部任务记录？"
+    },
+    {
+     "type": "request",
+     "path": "/api/delete_jobs"
+    },
+    {
+     "type": "toast",
+     "text": "已清空任务列表。"
+    },
+    {
+     "type": "toast_action",
+     "label": "恢复"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"clear-all\"]"
+    },
+    {
+     "expect_dialog": "清空全部任务记录？"
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:413/8176/8200",
+   "owner": "清空全部任务记录？",
+   "note": "有运行中任务时前端每 750ms 重发 /api/delete_jobs，等后台退出后才提示（app.js:8175–8201）；多次 POST 属正常。夹具已模拟后台线程收尾（parity_fixture_server.simulate_worker_exit）。本行会清空夹具任务，运行器对每行重启夹具服务",
+   "timeout": 8000
+  },
+  {
+   "id": "T27",
+   "page": "tasks",
+   "control": {
+    "marker": "dlg-close",
+    "label": "关闭"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title_re": "取消第[一二三四五六七八九十]+部分的分析？"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/cancel_job"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"task-cancel\"]"
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:392；8603",
+   "owner": "取消第[一二三四五六七八九十]+部分的分析？",
+   "owner_re": "取消第[一二三四五六七八九十]+部分的分析？"
+  },
+  {
+   "id": "T28",
+   "page": "tasks",
+   "control": {
+    "marker": "dlg-close",
+    "label": "取消"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title_re": "取消第[一二三四五六七八九十]+部分的分析？"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/cancel_job"
+    }
+   ],
+   "setup": [
+    {
+     "click": "[data-ui-act=\"task-cancel\"]"
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:411；8603",
+   "owner": "取消第[一二三四五六七八九十]+部分的分析？",
+   "owner_re": "取消第[一二三四五六七八九十]+部分的分析？"
+  },
+  {
+   "id": "W09",
+   "page": "drawer",
+   "control": {
+    "marker": "drawer-close",
+    "label": "取消"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "写入／归档"
+    },
+    {
+     "type": "no_new_dialog"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "index.html:880 op-footer；operation-menu.js close",
+   "owner": "写入／归档"
+  },
+  {
+   "id": "K07",
+   "page": "stats",
+   "control": {
+    "marker": "stats-save",
+    "label": "存储"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "macos",
+   "source": "main.swift:130–131",
+   "why": "原生 NSSavePanel（main.swift:130–131），网页里没有该按钮"
+  },
+  {
+   "id": "C24",
+   "page": "prefs",
+   "control": {
+    "marker": "reveal",
+    "label": "在访达显示",
+    "kind": "presence",
+    "expect_disabled": true
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "chromium+macos",
+   "source": "settings-pages.js:168/269 → data-directory.js",
+   "note": "禁用条件在 B001 的 data-directory.js",
+   "why": "浏览器中按设计禁用：依赖 macOS 原生外壳（R-07；settings-pages.js:178–179 与 #data-directory-reveal 同步）。Chromium 只核对存在且禁用；访达是否打开到数据目录需 macOS 真机"
+  },
+  {
+   "id": "R27",
+   "page": "review",
+   "control": {
+    "marker": "dlg-close",
+    "label": "取消"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title_re": "接受 \\d+ 张的 AI 评级？"
+    },
+    {
+     "type": "no_request",
+     "path": "accept"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#btn-ai-accept"
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:4825 openGlobalDialog",
+   "owner": "接受 \\d+ 张的 AI 评级？",
+   "owner_re": "接受 \\d+ 张的 AI 评级？"
+  },
+  {
+   "id": "R39",
+   "page": "home",
+   "control": {
+    "marker": "op-undo",
+    "label": "撤销打星"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "撤销最近一次打星"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/ai_review/operation/undo"
+    }
+   ],
+   "setup": [
+    {
+     "js": "enterTask('acc-lastop')",
+     "wait": 2500
+    }
+   ],
+   "platform": "chromium",
+   "source": "index.html:547；app.js:4891–4904 confirmDialog「撤销最近一次打星」",
+   "note": "与预览不同：真实应用撤销打星前先确认（预览直接撤销）。确认后的撤销请求与提示条见补充配方 R39+确认。需用户决定是否接受该差异（候选 R-10）"
+  },
+  {
+   "id": "H01",
+   "page": "home",
+   "control": {
+    "marker": "home-path",
+    "label": "拖入文件夹，或粘贴路径后按 Enter",
+    "kind": "input",
+    "value": "/tmp/lumesift-verify-path"
+   },
+   "expect": [
+    {
+     "type": "value",
+     "value": "/tmp/lumesift-verify-path"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "index.html:84；app.js:1753 requestFolderPeek",
+   "note": "只判输入生效，不按 Enter（Enter 会开始选片）"
+  },
+  {
+   "id": "H02",
+   "page": "home",
+   "control": {
+    "marker": "browse",
+    "label": "选择文件夹…"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "macos",
+   "source": "index.html:85；main.swift:31",
+   "why": "打开原生 NSOpenPanel（main.swift:31 photoFolderPanel）"
+  },
+  {
+   "id": "H04",
+   "page": "home",
+   "control": {
+    "marker": "home-recursive",
+    "label": null
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "false"
+    },
+    {
+     "type": "toast",
+     "text": "扫描范围已改变，分割预览已重新计算。"
+    },
+    {
+     "type": "request",
+     "path": "/api/peek_folder"
+    }
+   ],
+   "setup": [
+    {
+     "fill_eval": "#folder-input",
+     "value_js": "(lastJobs.find(j => j.engine === 'tycoon' && !j.project_id && !(j.part_index > 1) && j.folder) || {}).folder",
+     "wait": 2500
+    }
+   ],
+   "platform": "chromium",
+   "source": "index.html:95；app.js:1758",
+   "note": "空路径时只记偏好、不提示（app.js:1755–1758，按设计）；配方先填夹具文件夹"
+  },
+  {
+   "id": "H05",
+   "page": "home",
+   "control": {
+    "marker": "home-mode",
+    "arg": "基础"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "index.html:99；syncEngineSwitch"
+  },
+  {
+   "id": "H06",
+   "page": "home",
+   "control": {
+    "marker": "home-mode",
+    "arg": "专家"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "index.html:100"
+  },
+  {
+   "id": "H07",
+   "page": "home",
+   "control": {
+    "marker": "home-mode",
+    "arg": "深度"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "index.html:101",
+   "note": "R-01：空路径时耗时与 Token 显示待估算（app.js:1599–1603），保留"
+  },
+  {
+   "id": "H08",
+   "page": "home",
+   "control": {
+    "marker": "home-split",
+    "arg": "100"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "app.js:8241/8507"
+  },
+  {
+   "id": "H10",
+   "page": "home",
+   "control": {
+    "marker": "home-split",
+    "arg": "none"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "app.js:8241/8507"
+  },
+  {
+   "id": "H17",
+   "page": "home",
+   "control": {
+    "marker": "pref",
+    "arg": "imgSize|512"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#home-advanced-title",
+     "wait": 600
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:943/968 segments",
+   "note": "控件在折叠的「深度模式高级设置」内需先展开；点击后整组分段按钮重绘，脚本按标记重新定位读取选中状态"
+  },
+  {
+   "id": "H18",
+   "page": "home",
+   "control": {
+    "marker": "pref",
+    "arg": "imgSize|384"
+   },
+   "expect": [
+    {
+     "type": "pressed",
+     "value": "true"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#home-advanced-title",
+     "wait": 600
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:943/968",
+   "note": "控件在折叠的「深度模式高级设置」内需先展开；点击后整组分段按钮重绘，脚本按标记重新定位读取选中状态"
+  },
+  {
+   "id": "H20",
+   "page": "home",
+   "control": {
+    "marker": "mode-reset",
+    "arg": "深度",
+    "label": "恢复本模式默认"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "恢复深度模式默认？"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#home-advanced-title",
+     "wait": 600
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:970/1037",
+   "note": "控件在折叠的「深度模式高级设置」details 内（index.html:113），需先展开"
+  },
+  {
+   "id": "H21",
+   "page": "home",
+   "control": {
+    "marker": "start",
+    "label": "开始选片"
+   },
+   "expect": [
+    {
+     "type": "text",
+     "selector": "#start-error",
+     "text": "先选择照片文件夹。"
+    },
+    {
+     "type": "no_new_dialog"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/start"
+    }
+   ],
+   "setup": [
+    {
+     "fill": "#folder-input",
+     "value": ""
+    }
+   ],
+   "platform": "chromium",
+   "source": "index.html:114；app.js:2017",
+   "note": "错误写在按钮旁的 #start-error，状态栏「启动失败」，不弹提示条（app.js:1985–1987/2015–2017）"
+  },
+  {
+   "id": "H23",
+   "page": "home",
+   "control": {
+    "marker": "resume-current",
+    "label": "继续任务"
+   },
+   "expect": [
+    {
+     "type": "request",
+     "path": "/api/activate"
+    },
+    {
+     "type": "js_true",
+     "js": "[typeof aiReviewData !== 'undefined' && aiReviewData?.job_id, processingJobId].includes(window.__verifyCard)",
+     "desc": "打开的任务即卡片上的任务"
+    },
+    {
+     "type": "view",
+     "view": [
+      "ai-review",
+      "processing"
+     ]
+    }
+   ],
+   "setup": [
+    {
+     "js": "window.__verifyCard = document.getElementById('landing-resume-btn').dataset.job",
+     "wait": 200
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:7618/8546 openHomeTask",
+   "timeout": 6000,
+   "note": "卡片优先选当前激活且运行中或待复核的任务（app.js:7612），按其阶段进入；夹具里激活任务待复核，所以进选片页。预览的「跳到处理中」只适用于运行中的任务"
+  },
+  {
+   "id": "H25",
+   "page": "tasks",
+   "control": {
+    "marker": "cache-open",
+    "label": "清理缓存…"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "清理缓存"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/cache"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#task-cancel-all"
+    },
+    {
+     "expect_dialog": "取消所有任务？"
+    },
+    {
+     "click": "dialog[open] [data-ui-act=\"confirm-ok\"]",
+     "label": "取消所有任务",
+     "wait": 2500
+    },
+    {
+     "goto": "/"
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "platform": "chromium",
+   "source": "index.html:447；app.js:525–537",
+   "note": "有任务运行或排队时按设计只提示「请先停止任务」（app.py:4321–4323）；配方先在任务页取消全部（真实操作），后台退出后回首页再点。/api/cache 的盘点为 GET，不记入；判据只禁止 POST 清理",
+   "timeout": 6000
+  },
+  {
+   "id": "H26",
+   "page": "home",
+   "control": {
+    "marker": "tour-open",
+    "label": "使用教程"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "拾光 · LumeSift 使用教程"
+    }
+   ],
+   "setup": [],
+   "platform": "chromium",
+   "source": "index.html:447/886–888"
+  },
+  {
+   "id": "H30",
+   "page": "home",
+   "control": {
+    "marker": "split-dialog",
+    "label": "确认分割…"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "确认任务分割"
+    }
+   ],
+   "setup": [
+    {
+     "fill_eval": "#folder-input",
+     "value_js": "fetch('/__fixture/paths').then(r => r.json()).then(d => d.split)",
+     "wait": 800
+    },
+    {
+     "wait_for": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…",
+     "timeout": 30000
+    }
+   ],
+   "platform": "chromium",
+   "source": "task-parts.js:171–231 renderHomeParts / 235–268 choose",
+   "note": "夹具补充状态 acc-split：120 张、尚无任务的文件夹；填入后后台建立分割计划（默认每部分 100 张，分成 2 部分），按钮才出现"
+  },
+  {
+   "id": "H31",
+   "page": "home",
+   "control": {
+    "marker": "split-dialog",
+    "label": "调整分割"
+   },
+   "expect": [
+    {
+     "type": "dialog_opened",
+     "title": "确认任务分割"
+    }
+   ],
+   "setup": [
+    {
+     "fill_eval": "#folder-input",
+     "value_js": "fetch('/__fixture/paths').then(r => r.json()).then(d => d.split)",
+     "wait": 800
+    },
+    {
+     "wait_for": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…",
+     "timeout": 30000
+    },
+    {
+     "click": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…"
+    },
+    {
+     "expect_dialog": "确认任务分割"
+    },
+    {
+     "click": "dialog[open] [data-ui-act=\"split-ok\"][data-ui-arg=\"split\"]",
+     "label": "确认分割",
+     "wait": 1500
+    },
+    {
+     "wait_for": "[data-ui-act=\"split-dialog\"]",
+     "label": "调整分割",
+     "timeout": 15000
+    }
+   ],
+   "platform": "chromium",
+   "source": "task-parts.js:171–231 renderHomeParts / 235–268 choose",
+   "note": "夹具补充状态 acc-split：120 张、尚无任务的文件夹；填入后后台建立分割计划（默认每部分 100 张，分成 2 部分），按钮才出现；先确认分割，按钮文字变为「调整分割」（task-parts.js:230）"
+  },
+  {
+   "id": "H45",
+   "page": "home",
+   "control": {
+    "marker": "dlg-close",
+    "label": "取消"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "macos",
+   "source": "main.swift:31",
+   "why": "原生 NSOpenPanel 的 Cancel（main.swift:31）"
+  },
+  {
+   "id": "H46",
+   "page": "home",
+   "control": {
+    "marker": "browse-ok",
+    "label": "选择"
+   },
+   "expect": [],
+   "setup": [],
+   "platform": "macos",
+   "source": "main.swift:31",
+   "why": "原生 NSOpenPanel 的「选择」（main.swift:31）；审计例外 browse-ok"
+  },
+  {
+   "id": "H48",
+   "page": "home",
+   "control": {
+    "marker": "dlg-close",
+    "label": "稍后"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "确认任务分割"
+    },
+    {
+     "type": "text",
+     "selector": "#home-parts-preview .note",
+     "text": "分割尚未确认。分割处可能拆开连拍；RAW 和成片会留在同一部分。"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/task_parts/plan"
+    }
+   ],
+   "setup": [
+    {
+     "fill_eval": "#folder-input",
+     "value_js": "fetch('/__fixture/paths').then(r => r.json()).then(d => d.split)",
+     "wait": 800
+    },
+    {
+     "wait_for": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…",
+     "timeout": 30000
+    },
+    {
+     "click": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…"
+    },
+    {
+     "expect_dialog": "确认任务分割"
+    }
+   ],
+   "platform": "chromium",
+   "source": "task-parts.js:171–231 renderHomeParts / 235–268 choose",
+   "owner": "确认任务分割",
+   "note": "夹具补充状态 acc-split：120 张、尚无任务的文件夹；填入后后台建立分割计划（默认每部分 100 张，分成 2 部分），按钮才出现；「稍后」不确认，分割说明保持未确认"
+  },
+  {
+   "id": "H49",
+   "page": "home",
+   "control": {
+    "marker": "split-ok",
+    "arg": "none",
+    "label": "确认不分割"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "确认任务分割"
+    },
+    {
+     "type": "request",
+     "path": "/api/task_parts/plan"
+    },
+    {
+     "type": "toast",
+     "text": "已确认不分割。"
+    },
+    {
+     "type": "text",
+     "selector": "#home-parts-preview .note",
+     "text_re": "\\d+ 张，作为一个任务处理。"
+    }
+   ],
+   "setup": [
+    {
+     "fill_eval": "#folder-input",
+     "value_js": "fetch('/__fixture/paths').then(r => r.json()).then(d => d.split)",
+     "wait": 800
+    },
+    {
+     "wait_for": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…",
+     "timeout": 30000
+    },
+    {
+     "click": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…"
+    },
+    {
+     "expect_dialog": "确认任务分割"
+    }
+   ],
+   "platform": "chromium",
+   "source": "task-parts.js:171–231 renderHomeParts / 235–268 choose",
+   "owner": "确认任务分割",
+   "note": "夹具补充状态 acc-split：120 张、尚无任务的文件夹；填入后后台建立分割计划（默认每部分 100 张，分成 2 部分），按钮才出现；选不分割会按 0 重新建立清单，再提示（task-parts.js:258–266）",
+   "timeout": 20000
+  },
+  {
+   "id": "H50",
+   "page": "home",
+   "control": {
+    "marker": "split-ok",
+    "arg": "split",
+    "label": "确认分割"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "确认任务分割"
+    },
+    {
+     "type": "toast",
+     "text": "分割已确认。现在可以开始选片。"
+    },
+    {
+     "type": "text",
+     "selector": "#home-parts-preview .note",
+     "text": "分割已确认。分割处可能拆开连拍；RAW 和成片会留在同一部分。"
+    }
+   ],
+   "setup": [
+    {
+     "fill_eval": "#folder-input",
+     "value_js": "fetch('/__fixture/paths').then(r => r.json()).then(d => d.split)",
+     "wait": 800
+    },
+    {
+     "wait_for": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…",
+     "timeout": 30000
+    },
+    {
+     "click": "[data-ui-act=\"split-dialog\"]",
+     "label": "确认分割…"
+    },
+    {
+     "expect_dialog": "确认任务分割"
+    }
+   ],
+   "platform": "chromium",
+   "source": "task-parts.js:171–231 renderHomeParts / 235–268 choose",
+   "owner": "确认任务分割",
+   "note": "夹具补充状态 acc-split：120 张、尚无任务的文件夹；填入后后台建立分割计划（默认每部分 100 张，分成 2 部分），按钮才出现；与当前粒度相同不重新扫描",
+   "timeout": 10000
+  },
+  {
+   "id": "H52",
+   "page": "home",
+   "control": {
+    "marker": "dlg-close",
+    "label": "取消"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "发现可恢复的任务"
+    },
+    {
+     "type": "view",
+     "view": "landing"
+    },
+    {
+     "type": "no_request",
+     "path": "/api/start"
+    }
+   ],
+   "setup": [
+    {
+     "fill_eval": "#folder-input",
+     "value_js": "fetch('/__fixture/paths').then(r => r.json()).then(d => d.history)",
+     "wait": 1500
+    },
+    {
+     "click": "#start-btn",
+     "wait": 500
+    },
+    {
+     "expect_dialog": "确认打星",
+     "timeout": 30000
+    },
+    {
+     "click": "dialog[open] [data-ui-act=\"confirm-ok\"]",
+     "label": "确定",
+     "wait": 500
+    },
+    {
+     "expect_dialog": "发现可恢复的任务",
+     "timeout": 20000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:1924–1925/2158",
+   "owner": "发现可恢复的任务",
+   "note": "夹具补充状态 acc-history：深度、不分割、待复核的旧任务（任务里存解析后的路径，macOS 的 /tmp→/private/tmp 才能对上）。新浏览器首次在打星模式开始会先弹「确认打星」（app.js:2073–2083），配方按真实流程先确认，再等后端返回「发现可恢复的任务」（app.py:6421–6426）"
+  },
+  {
+   "id": "H54",
+   "page": "home",
+   "control": {
+    "marker": "resume-use",
+    "label": "使用断点"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "发现可恢复的任务"
+    },
+    {
+     "type": "toast",
+     "text": "已找到断点，沿用旧参数和结果。"
+    }
+   ],
+   "setup": [
+    {
+     "fill_eval": "#folder-input",
+     "value_js": "fetch('/__fixture/paths').then(r => r.json()).then(d => d.history)",
+     "wait": 1500
+    },
+    {
+     "click": "#start-btn",
+     "wait": 500
+    },
+    {
+     "expect_dialog": "确认打星",
+     "timeout": 30000
+    },
+    {
+     "click": "dialog[open] [data-ui-act=\"confirm-ok\"]",
+     "label": "确定",
+     "wait": 500
+    },
+    {
+     "expect_dialog": "发现可恢复的任务",
+     "timeout": 20000
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:1927/2148–2155",
+   "owner": "发现可恢复的任务",
+   "note": "夹具补充状态 acc-history：深度、不分割、待复核的旧任务（任务里存解析后的路径，macOS 的 /tmp→/private/tmp 才能对上）。新浏览器首次在打星模式开始会先弹「确认打星」（app.js:2073–2083），配方按真实流程先确认，再等后端返回「发现可恢复的任务」（app.py:6421–6426）",
+   "timeout": 12000
+  },
+  {
+   "id": "H57",
+   "page": "home",
+   "control": {
+    "marker": "confirm-ok",
+    "label": "恢复默认"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "恢复深度模式默认？"
+    },
+    {
+     "type": "toast",
+     "text": "已恢复深度模式默认。"
+    }
+   ],
+   "setup": [
+    {
+     "click": "#home-advanced-title",
+     "wait": 600
+    },
+    {
+     "click": "[data-ui-act=\"mode-reset\"][data-ui-arg=\"深度\"]"
+    },
+    {
+     "expect_dialog": "恢复深度模式默认？"
+    }
+   ],
+   "platform": "chromium",
+   "source": "app.js:413/1037–1042",
+   "owner": "恢复深度模式默认？",
+   "note": "「恢复本模式默认」在折叠的高级设置内，需先展开"
+  },
+  {
+   "id": "R39+确认",
+   "page": "home",
+   "supplement_of": "R39",
+   "owner": "撤销最近一次打星",
+   "setup": [
+    {
+     "js": "enterTask('acc-lastop')",
+     "wait": 2500
+    },
+    {
+     "click": "[data-ui-act=\"op-undo\"]"
+    },
+    {
+     "expect_dialog": "撤销最近一次打星"
+    }
+   ],
+   "control": {
+    "marker": "confirm-ok",
+    "label": "确定"
+   },
+   "expect": [
+    {
+     "type": "dialog_closed",
+     "title": "撤销最近一次打星"
+    },
+    {
+     "type": "request",
+     "path": "/api/ai_review/operation/undo"
+    },
+    {
+     "type": "toast",
+     "text": "已恢复写入前的星级。"
+    }
+   ],
+   "timeout": 8000,
+   "platform": "chromium",
+   "source": "app.js:413/4905–4913",
+   "note": "补充配方，不是 action-map 行；只作用于夹具合成 JPEG"
+  }
+ ]
+}

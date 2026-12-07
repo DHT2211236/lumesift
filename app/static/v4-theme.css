@@ -1,0 +1,143 @@
+/* The V4 review preview defines the shared action and text treatment. */
+:root {
+  --v4-action-height: 34px;
+  --v4-action-radius: 9px;
+  --v4-action-fill: rgba(255, 248, 235, .55);
+  --v4-primary-fill: linear-gradient(180deg, #bb3030, var(--accent) 62%, var(--accent-deep));
+  --v4-primary-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 6px 16px -10px rgba(143, 32, 34, .9);
+}
+
+body {
+  background:
+    radial-gradient(1200px 520px at 12% -8%, #fffdf7 0%, transparent 62%),
+    radial-gradient(900px 620px at 100% 0%, #f6ead6 0%, transparent 58%),
+    var(--bg);
+}
+
+button, select, input, summary:not(:where(#view-ai-review .rv-head .menu > summary)), textarea { font-family: var(--font-sans); }
+
+/* CP15：原「body :is(.btn, .btn-ghost, …):not(:where(…)) { min-height:34px … }」旧规则已删除——受影响控件改用原始 V4 按钮类（.btn／.sm／.danger）。 */
+
+:is(.btn-primary, .v4-button-primary, .parts-dialog footer button:last-child, .pianke-onboarding .driver-popover-footer .driver-popover-next-btn, #parts-merge) {
+  --v4-button-line: transparent;
+  --v4-button-fill: var(--v4-primary-fill);
+  --v4-button-ink: #fff7ea;
+  --v4-button-size: 14px;
+  --v4-button-shadow: var(--v4-primary-shadow);
+}
+
+.btn-danger:not(.btn-primary) { --v4-button-ink: var(--accent-deep); }
+
+body :is(
+  .btn, .btn-ghost, .v4-button, .ai-photo-detail, .task-fab-btn,
+  .parts-heading button, .parts-dialog footer button, .onboarding-chapters button,
+  .pianke-onboarding .driver-popover-footer button, #part-breadcrumb button,
+  #grp-parts-back, #task-panel .task-close
+):hover:not(:disabled, [aria-disabled="true"], :where(#view-arena *, .lightbox *, .ai-filters button, button[data-filter], .v4-filter, .driver-popover-close-btn)) {
+  background: var(--v4-button-fill, var(--bg-card));
+  border-color: var(--v4-button-line, #c9ae82);
+  color: var(--v4-button-ink, var(--ink));
+}
+
+:is(.btn-primary, .v4-button-primary, .parts-dialog footer button:last-child, .pianke-onboarding .driver-popover-footer .driver-popover-next-btn, #parts-merge):hover:not(:disabled, [aria-disabled="true"], :where(#view-arena *)) {
+  filter: brightness(1.05);
+}
+
+body :is(button:disabled, button[aria-disabled="true"]):not(:where(#view-arena *, .lightbox *)) {
+  opacity: .5;
+  cursor: default;
+}
+
+body :is(button, input, select, a, summary):focus-visible:not(:where(#view-arena *, .lightbox *)) {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 3px;
+}
+
+/* Preserve the selected state of filters and the size of icon-only controls. */
+body :is(button[data-filter], .v4-filter):not(:where(#view-arena *)) {
+  min-height: 0;
+  padding: 6px 15px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: 500 12px/normal var(--font-sans);
+  letter-spacing: .02em;
+  transform: none;
+}
+
+body :is(button[data-filter], .v4-filter):is(.is-active, [aria-pressed="true"], [aria-current]) {
+  background: var(--bg-card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(70, 45, 20, .14), 0 0 0 1px rgba(216, 195, 160, .7);
+}
+
+body :is(.statistics-close, .wm-tiny, #parts-prev, #parts-next, #task-panel .task-close) {
+  padding-inline: 8px;
+}
+
+body :is(#view-landing #start-btn, #view-landing .btn-browse, .task-row.is-complete .task-row-actions .btn) {
+  min-height: var(--v4-action-height);
+  padding: 0 14px;
+  border: 1px solid var(--v4-button-line, var(--line));
+  border-radius: var(--v4-action-radius);
+  background: var(--v4-button-fill, var(--v4-action-fill));
+  color: var(--v4-button-ink, var(--ink-muted));
+  font: 500 var(--v4-button-size, 12px)/normal var(--font-sans);
+  letter-spacing: .02em;
+}
+
+body :is(#view-landing .btn-browse, .task-row.is-complete .task-row-actions .btn):hover:not(:disabled) {
+  background: var(--v4-button-fill, var(--bg-card));
+  border-color: var(--v4-button-line, #c9ae82);
+  color: var(--v4-button-ink, var(--ink));
+}
+
+body :is(.v4-eyebrow, .preview-shell .eyebrow) {
+  font: 500 11.5px/1.55 var(--font-sans);
+  letter-spacing: .16em;
+  color: var(--accent);
+}
+
+:is(.v4-group-label, .v4-section-label, .workspace-new-title, #start-form > h2) {
+  margin: 0;
+  font: 500 13px/1.55 var(--font-sans);
+  letter-spacing: .05em;
+  color: var(--ink);
+}
+
+body :is(.v4-page-title, .preview-title, .done-title):not(:where(#view-arena *)) {
+  font: 400 36px/1.18 var(--font-serif);
+  letter-spacing: .01em;
+}
+
+body :is(.v4-subtitle, .preview-sub) {
+  color: var(--ink-muted);
+  font: 400 13px/1.55 var(--font-sans);
+  letter-spacing: .02em;
+}
+
+:is(dialog.provider-dialog, dialog.statistics-dialog, dialog.cache-clean-dialog, dialog.onboarding-menu, dialog.parts-dialog, dialog.workspace-settings, .modal-card, .wm-modal-card) {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: 0 1px 0 #fff inset, 0 10px 26px -22px rgba(60, 40, 20, .7);
+}
+
+:is(dialog.provider-dialog, dialog.statistics-dialog, dialog.cache-clean-dialog, dialog.onboarding-menu, dialog.parts-dialog, dialog.workspace-settings)::backdrop {
+  background: rgba(28, 20, 15, .55);
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 900px) {
+  body :is(.v4-page-title, .preview-title, .done-title):not(:where(#view-arena *)) { font-size: 30px; }
+}
+
+@media (max-width: 760px) {
+  body :is(button[data-filter], .v4-filter):not(:where(#view-arena *)) { padding-inline: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body :is(.btn, .btn-ghost, .v4-button, .ai-photo-detail, .v4-filter) { transition: none; }
+}
